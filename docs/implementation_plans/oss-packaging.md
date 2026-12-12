@@ -70,9 +70,8 @@ Affected areas: back end (C# comments, project metadata), WPF UI text (one strin
 - Icons: `Assets/AppIcon*.png/.ico` and `TrayIcon*` were reviewed. They are original artwork (scissors over a
   dashed selection with orange corner brackets, "Pro 9000" badge) and do not reproduce the operating system tool's
   icon, so they were kept.
-- History (not rewritten, by coordinator decision): 17 commits authored as the owner's employer e-mail address,
-  commit messages with the old comparison wording, and the removed `Guidelines/` copies
-  (which mention employer-internal application names) remain in history and in GitHub PR refs.
+- History: replaced by a fresh single-commit history at the public republish (see the checklist); the earlier
+  history is archived privately by the maintainer.
 - Independent review: this session cannot start sub-agents, so the review is a stricter self-review posted as
   `Code Review NNN` PR threads (documented fallback per `CHECKIN_GUIDELINES.md`).
 
