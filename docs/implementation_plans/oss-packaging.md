@@ -40,7 +40,8 @@ workflow (self-contained win-x64 zip + MSI), a first public release `v1.0.0`, an
 - [x] [Model: anthropic/claude-opus-5-5] Portability gate: `tools/Test-Portability.ps1` + `.portability-allow`, run in CI before restore; SECURITY/CODE_OF_CONDUCT re-copied without a personal e-mail; LF `.sha256` files.
 - [x] [Model: anthropic/claude-opus-5-5] Dependabot PRs #22, #23, #26, #28 merged on green; #24, #27 asked to rebase.
 - [x] [Model: anthropic/claude-opus-5-5] Release PR #31 to master, sync-back #32; tag `v1.0.0`; release workflow run 49028916233 green; zip checksum verified, contents and exe version (1.0.0+88b9169, Slade Digital, LLC) checked. Dependabot alerts + security updates enabled.
-- [ ] [Model: anthropic/claude-opus-5-5] Flip public: BLOCKED by coordinator rule (commit e-mails other than the public identity in history). Needs the owner.
+- [x] [Model: anthropic/claude-opus-5-5] Republish with a fresh single-commit history (owner decision: the old history contained commit e-mails other than the public identity). Full history, PR and release exports archived privately; the GitHub repository was deleted and recreated under the same name. PR numbers and run IDs above refer to the archived history.
+- [ ] [Model: anthropic/claude-opus-5-5] Re-tag `v1.0.0` on the new `master` so the release workflow rebuilds the release; flip public; enable secret scanning, push protection, Dependabot alerts and updates, private vulnerability reporting.
 
 ## Code paths and validation
 
