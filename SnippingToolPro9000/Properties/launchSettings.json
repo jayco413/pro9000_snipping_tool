@@ -1,0 +1,17 @@
+{
+  "profiles": {
+    "SnippingToolPro9000": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "LocalDevelopment"
+      }
+    },
+    "SnippingToolPro9000 (snip on launch)": {
+      "commandName": "Project",
+      "commandLineArgs": "--snip",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "LocalDevelopment"
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/Deployment/">
+    <Project Path="Installer/SnippingToolPro9000.Installer.wixproj" Type="Wix">
+      <Build Project="false" />
+    </Project>
+  </Folder>
+  <Folder Name="/Guidelines/">
+    <File Path="AGENTS.md" />
+  </Folder>
+  <Folder Name="/Pipelines/">
+    <File Path=".github/workflows/ci.yml" />
+    <File Path=".github/workflows/release.yml" />
+    <File Path="tools/Test-Portability.ps1" />
+  </Folder>
+  <Folder Name="/Project Models/">
+    <Project Path="SnippingToolPro9000.Domain/SnippingToolPro9000.Domain.csproj" />
+    <Project Path="SnippingToolPro9000.Platform/SnippingToolPro9000.Platform.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/Project Specific Guidelines/">
+    <File Path="Project Specific Guidelines/WPF_DESKTOP_GUIDELINES.md" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+    <File Path="CHANGELOG.md" />
+    <File Path="CLAUDE.md" />
+    <File Path="CONTRIBUTING.md" />
+    <File Path="Directory.Build.props" />
+    <File Path="LICENSE" />
+    <File Path="README.md" />
+    <File Path="global.json" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/SnippingToolPro9000.Domain.Tests/SnippingToolPro9000.Domain.Tests.csproj" />
+  </Folder>
+  <Folder Name="/User Documentation/">
+    <File Path="User Documentation/USER_DOCUMENTATION.md" />
+  </Folder>
+  <Folder Name="/User Documentation/SnippingToolPro9000/">
+    <File Path="User Documentation/SnippingToolPro9000/Capturing Screenshots.md" />
+    <File Path="User Documentation/SnippingToolPro9000/Not Yet Included.md" />
+    <File Path="User Documentation/SnippingToolPro9000/Editing and Markup.md" />
+    <File Path="User Documentation/SnippingToolPro9000/INDEX.md" />
+    <File Path="User Documentation/SnippingToolPro9000/Installing.md" />
+    <File Path="User Documentation/SnippingToolPro9000/Screen Recording.md" />
+    <File Path="User Documentation/SnippingToolPro9000/Settings and Shortcuts.md" />
+    <File Path="User Documentation/SnippingToolPro9000/Tabs and Windows.md" />
+    <File Path="User Documentation/SnippingToolPro9000/Text and Color Tools.md" />
+  </Folder>
+  <Project Path="SnippingToolPro9000/SnippingToolPro9000.csproj">
+    <Platform Project="x64" />
+  </Project>
+</Solution>

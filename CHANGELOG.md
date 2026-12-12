@@ -1,0 +1,36 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Changed
+
+- The portable zip no longer includes debug symbols (`.pdb`) or `createdump.exe`.
+
+## [1.0.0] - 2026-12-12
+
+First public, open-source release (MIT). Versions 0.1.0-0.2.2 were private builds.
+
+### Added
+
+- Screenshots: rectangle, freeform, window and full-screen snips, with 3/5/10-second delays.
+- Editor with pen, highlighter, eraser, shapes and emoji, ruler, crop, zoom, undo/redo; save as PNG, JPEG, GIF,
+  BMP or TIFF; copy and share.
+- Tabbed windows: every capture opens in a tab; tabs can be moved between windows; the session is kept.
+- Screen recording to MP4 with microphone and system audio, pause/resume, trim and GIF export.
+- Text extractor and Text actions (on-device OCR) with Quick redact; color picker with HEX/RGB/HSL.
+- Optional takeover of Print Screen, Windows+Shift+S and Windows+Shift+R while the app runs.
+- Notification-area icon, global hotkeys and command-line switches.
+- WiX 5 MSI installer and a portable self-contained win-x64 zip, both built by the release workflow.
+
+### Changed
+
+- Documentation and UI text describe the app on its own terms; the "Differences" page is now
+  [Not Yet Included](User%20Documentation/SnippingToolPro9000/Not%20Yet%20Included.md).
+- The installer's publisher (Manufacturer) is now Slade Digital, LLC.
+
+[Unreleased]: https://github.com/jayco413/pro9000_snipping_tool/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/jayco413/pro9000_snipping_tool/releases/tag/v1.0.0

@@ -1,0 +1,59 @@
+<Window x:Class="SnippingToolPro9000.Views.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Snipping Tool Pro 9000 overlay"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="Black"
+        Cursor="Cross"
+        UseLayoutRounding="True">
+    <Grid x:Name="Root">
+        <Image x:Name="ScreenImage" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+        <Path x:Name="Dim" Fill="#8C000000" IsHitTestVisible="False" />
+        <Canvas x:Name="Marks" IsHitTestVisible="False">
+            <Rectangle x:Name="SelectionRect" Stroke="White" StrokeThickness="1" Visibility="Collapsed" />
+            <Rectangle x:Name="HoverRect" Stroke="{StaticResource SelectionStroke}" StrokeThickness="3" Visibility="Collapsed" />
+            <Polyline x:Name="FreeformLine" Stroke="White" StrokeThickness="2" />
+            <Border x:Name="SizeLabel" Background="#CC202020" CornerRadius="4" Padding="6,2" Visibility="Collapsed">
+                <TextBlock x:Name="SizeText" Foreground="White" FontSize="12" />
+            </Border>
+            <Border x:Name="Magnifier" Width="134" Background="#F0202020" CornerRadius="8" Padding="6" Visibility="Collapsed">
+                <StackPanel>
+                    <Grid Width="121" Height="121">
+                        <Image x:Name="MagnifierImage" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                        <Rectangle x:Name="MagnifierCenter" Stroke="White" StrokeThickness="1" Width="11" Height="11" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Border x:Name="MagnifierSwatch" Width="16" Height="16" CornerRadius="3" BorderBrush="White" BorderThickness="1" />
+                        <TextBlock x:Name="MagnifierText" Foreground="White" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Canvas>
+
+        <Border x:Name="Toolbar"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,16,0,0"
+                Padding="4"
+                CornerRadius="8"
+                Cursor="Arrow"
+                Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+                BorderBrush="{DynamicResource SurfaceStrokeColorDefaultBrush}"
+                BorderThickness="1">
+            <StackPanel Orientation="Horizontal">
+                <ToggleButton x:Name="RectangleButton" Style="{StaticResource IconToggle}" Content="&#xE7A8;" ToolTip="Rectangle" Click="OnRectangle" />
+                <ToggleButton x:Name="FreeformButton" Style="{StaticResource IconToggle}" Content="&#xEDFB;" ToolTip="Freeform" Click="OnFreeform" />
+                <ToggleButton x:Name="WindowButton" Style="{StaticResource IconToggle}" Content="&#xE737;" ToolTip="Window" Click="OnWindow" />
+                <ToggleButton x:Name="FullScreenButton" Style="{StaticResource IconToggle}" Content="&#xE740;" ToolTip="Full screen" Click="OnFullScreen" />
+                <Rectangle x:Name="ToolSeparator" Width="1" Margin="6,6" Fill="{DynamicResource DividerStrokeColorDefaultBrush}" />
+                <ToggleButton x:Name="TextExtractorButton" Style="{StaticResource IconToggle}" Content="&#xE8D2;" ToolTip="Text extractor" Click="OnTextExtractor" />
+                <ToggleButton x:Name="ColorPickerButton" Style="{StaticResource IconToggle}" Content="&#xEF3C;" ToolTip="Color picker" Click="OnColorPicker" />
+                <Rectangle Width="1" Margin="6,6" Fill="{DynamicResource DividerStrokeColorDefaultBrush}" />
+                <Button Style="{StaticResource IconButton}" Content="&#xE711;" ToolTip="Close (Esc)" Click="OnClose" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

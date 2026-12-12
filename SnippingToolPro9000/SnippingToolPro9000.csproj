@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Assets\AppIcon.ico</ApplicationIcon>
+    <AssemblyName>SnippingToolPro9000</AssemblyName>
+    <Product>Snipping Tool Pro 9000</Product>
+    <Description>Windows screenshot and screen-recording tool with markup, tabs, text extraction and a color picker.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WinForms is referenced only for the tray NotifyIcon. A plain framework reference (not UseWindowsForms)
+         keeps WinForms-app analyzers and implicit usings out of this WPF app. -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="..\Assets\AppIcon.ico" Link="Assets\AppIcon.ico" />
+    <Resource Include="..\Assets\AppIcon-512.png" Link="Assets\AppIcon-512.png" />
+    <!-- Notification-area icon: simpler artwork without text, so it stays legible at 16-32 px. -->
+    <Resource Include="..\Assets\TrayIcon.ico" Link="Assets\TrayIcon.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SnippingToolPro9000.Domain\SnippingToolPro9000.Domain.csproj" />
+    <ProjectReference Include="..\SnippingToolPro9000.Platform\SnippingToolPro9000.Platform.csproj" />
+  </ItemGroup>
+
+</Project>

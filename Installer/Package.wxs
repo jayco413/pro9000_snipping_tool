@@ -1,0 +1,66 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!--
+    The UpgradeCode must never change: it is how a newer installer finds and replaces an older install.
+    The product version comes from the app's file version, so bumping <Version> in the app project is enough.
+  -->
+  <Package
+    Name="Snipping Tool Pro 9000"
+    Manufacturer="Slade Digital, LLC"
+    Version="!(bind.FileVersion.AppExe)"
+    UpgradeCode="A481518A-CFC2-44D3-B170-B11ECCA0C9B4"
+    Scope="perMachine">
+
+    <!-- Same-version upgrades let a rebuilt installer replace an install of the same version instead of adding a
+         second entry in Installed apps. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!--
+      TAKEOVERKEYS=1 (default) makes Print Screen, Windows+Shift+S and Windows+Shift+R open this app for every user the
+      first time it runs for them; they can turn the keys off in Settings. Install with TAKEOVERKEYS=0 to leave them alone.
+      An upgrade that doesn't pass TAKEOVERKEYS keeps the previous install's choice, so an admin's "0" isn't undone.
+      The keys only work while the app runs, so it starts in the notification area when anyone signs in.
+    -->
+    <Property Id="TAKEOVERKEYS" Secure="yes" />
+    <Property Id="PREVIOUSTAKEOVERKEYS">
+      <RegistrySearch Root="HKLM" Key="SOFTWARE\Snipping Tool Pro 9000" Name="TakeOverScreenshotKeys" Type="raw" Bitness="always64" />
+    </Property>
+    <SetProperty Id="TAKEOVERKEYS" Action="KeepTakeOverKeysOff" Value="0" After="AppSearch" Sequence="both" Condition="NOT TAKEOVERKEYS AND PREVIOUSTAKEOVERKEYS = &quot;#0&quot;" />
+    <SetProperty Id="TAKEOVERKEYS" Action="DefaultTakeOverKeysOn" Value="1" After="KeepTakeOverKeysOff" Sequence="both" Condition="NOT TAKEOVERKEYS" />
+
+    <Icon Id="AppIcon.ico" SourceFile="$(var.AssetsDir)AppIcon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Snipping Tool Pro 9000" />
+    </StandardDirectory>
+
+    <Feature Id="Main">
+      <Component Directory="INSTALLFOLDER">
+        <!-- An advertised shortcut lives with the exe's component, which keeps the per-machine package ICE-clean. -->
+        <File Id="AppExe" Source="$(var.PublishDir)SnippingToolPro9000.exe" KeyPath="yes">
+          <Shortcut
+            Id="StartMenuShortcut"
+            Directory="ProgramMenuFolder"
+            Name="Snipping Tool Pro 9000"
+            Description="Take screenshots and screen recordings, then mark them up."
+            WorkingDirectory="INSTALLFOLDER"
+            Icon="AppIcon.ico"
+            Advertise="yes" />
+        </File>
+      </Component>
+
+      <Component Directory="INSTALLFOLDER" Id="ScreenshotKeysFlag">
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Snipping Tool Pro 9000" Name="TakeOverScreenshotKeys" Type="integer" Value="[TAKEOVERKEYS]" KeyPath="yes" />
+      </Component>
+
+      <Component Directory="INSTALLFOLDER" Id="StartAtSignIn">
+        <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Run" Name="Snipping Tool Pro 9000" Type="string" Value="&quot;[INSTALLFOLDER]SnippingToolPro9000.exe&quot; --background" KeyPath="yes" />
+      </Component>
+
+      <Files Directory="INSTALLFOLDER" Include="$(var.PublishDir)**">
+        <Exclude Files="$(var.PublishDir)SnippingToolPro9000.exe" />
+      </Files>
+    </Feature>
+  </Package>
+</Wix>

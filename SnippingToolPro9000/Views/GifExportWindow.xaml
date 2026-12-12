@@ -1,0 +1,24 @@
+<Window x:Class="SnippingToolPro9000.Views.GifExportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Export GIF"
+        Icon="pack://application:,,,/Assets/AppIcon.ico"
+        Width="380"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="20">
+        <TextBlock Text="Export GIF" FontSize="18" FontWeight="SemiBold" />
+        <TextBlock x:Name="InfoText" Margin="0,8,0,12" TextWrapping="Wrap" Opacity="0.8" />
+        <RadioButton x:Name="LowQuality" Content="Low quality (smaller file)" IsChecked="True" Margin="0,2" />
+        <RadioButton x:Name="HighQuality" Content="High quality" Margin="0,2" />
+        <ProgressBar x:Name="Progress" Height="4" Margin="0,16,0,0" Maximum="1" Visibility="Hidden" />
+        <TextBlock x:Name="StatusText" Margin="0,6,0,0" Opacity="0.8" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="SaveButton" Style="{StaticResource TextButton}" Content="Save as…" Click="OnSave" />
+            <Button x:Name="CopyButton" Style="{StaticResource TextButton}" Content="Copy" Click="OnCopy" />
+            <Button Style="{StaticResource TextButton}" Content="Close" IsCancel="True" Click="OnClose" />
+        </StackPanel>
+    </StackPanel>
+</Window>

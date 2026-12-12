@@ -1,0 +1,226 @@
+<Window x:Class="SnippingToolPro9000.Views.EditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:editor="clr-namespace:SnippingToolPro9000.Editor"
+        xmlns:views="clr-namespace:SnippingToolPro9000.Views"
+        Title="Snipping Tool Pro 9000"
+        Icon="pack://application:,,,/Assets/AppIcon.ico"
+        Width="1000"
+        Height="680"
+        MinWidth="560"
+        MinHeight="320"
+        AllowDrop="True"
+        WindowStartupLocation="CenterScreen">
+    <!-- Tabs live in the title bar like Notepad's. The frame is extended into the client area so Windows still draws
+         the minimize, maximize (with Snap layouts) and close buttons; the tab strip leaves room for them. -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" GlassFrameThickness="-1" UseAeroCaptionButtons="True" ResizeBorderThickness="6" CornerRadius="0" />
+    </WindowChrome.WindowChrome>
+    <Grid x:Name="Root">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- The layer under the active tab and everything below the title bar. -->
+        <Border Grid.Row="1" Grid.RowSpan="5" Background="{DynamicResource LayerOnMicaBaseAltFillColorDefaultBrush}" />
+
+        <!-- Title bar: tabs, then the caption buttons drawn by Windows. -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="CaptionButtonsColumn" Width="140" />
+            </Grid.ColumnDefinitions>
+            <views:DocumentTabStrip x:Name="TabStrip" Margin="8,0,0,0" />
+        </Grid>
+
+        <!-- Capture bar -->
+        <DockPanel Grid.Row="1" Margin="8,8,8,4" LastChildFill="False">
+            <Button x:Name="NewButton" DockPanel.Dock="Left" Height="36" Padding="14,0" Margin="0,0,6,0" Click="OnNew" ToolTip="New snip (Ctrl+N)">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE710;" VerticalAlignment="Center" />
+                    <TextBlock Text="New" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Border DockPanel.Dock="Left" CornerRadius="6" Padding="2" Margin="0,0,6,0" Background="{DynamicResource ControlFillColorSecondaryBrush}">
+                <StackPanel Orientation="Horizontal">
+                    <ToggleButton x:Name="SnipKindButton" Style="{StaticResource IconToggle}" Content="&#xE722;" ToolTip="Snip" Click="OnSnipKind" IsChecked="True" />
+                    <ToggleButton x:Name="RecordKindButton" Style="{StaticResource IconToggle}" Content="&#xE714;" ToolTip="Record" Click="OnRecordKind" />
+                    <ToggleButton x:Name="TextKindButton" Style="{StaticResource IconToggle}" Content="&#xE8D2;" ToolTip="Text extractor" Click="OnTextKind" />
+                    <ToggleButton x:Name="ColorKindButton" Style="{StaticResource IconToggle}" Content="&#xEF3C;" ToolTip="Color picker" Click="OnColorKind" />
+                </StackPanel>
+            </Border>
+            <ComboBox x:Name="ModeCombo" DockPanel.Dock="Left" Width="150" Height="36" Margin="0,0,6,0" ToolTip="Snipping mode (Alt+M)" SelectionChanged="OnModeChanged" />
+            <ComboBox x:Name="DelayCombo" DockPanel.Dock="Left" Width="130" Height="36" ToolTip="Delay (Alt+D)" SelectionChanged="OnDelayChanged" />
+
+            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE713;" ToolTip="Settings" Click="OnSettings" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE8E5;" ToolTip="Open file (Ctrl+O)" Click="OnOpenFile" />
+        </DockPanel>
+
+        <!-- Image editing bar -->
+        <Grid x:Name="ImageBar" Grid.Row="2" Margin="8,0,8,4" Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                <Button x:Name="UndoButton" Style="{StaticResource IconButton}" Content="&#xE7A7;" ToolTip="Undo (Ctrl+Z)" Click="OnUndo" />
+                <Button x:Name="RedoButton" Style="{StaticResource IconButton}" Content="&#xE7A6;" ToolTip="Redo (Ctrl+Y)" Click="OnRedo" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <ToggleButton x:Name="PenButton" Style="{StaticResource IconToggle}" Content="&#xEDFB;" ToolTip="Ballpoint pen" Click="OnToolClick" Tag="Pen" />
+                <ToggleButton x:Name="HighlighterButton" Style="{StaticResource IconToggle}" Content="&#xE7E6;" ToolTip="Highlighter" Click="OnToolClick" Tag="Highlighter" />
+                <ToggleButton x:Name="EraserButton" Style="{StaticResource IconToggle}" Content="&#xE75C;" ToolTip="Eraser" Click="OnToolClick" Tag="Eraser" />
+                <ToggleButton x:Name="ShapesButton" Style="{StaticResource IconToggle}" ToolTip="Shapes and emoji" Click="OnToolClick" Tag="Shapes">
+                    <Canvas Width="16" Height="16">
+                        <Rectangle Width="10" Height="10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" StrokeThickness="1.3" />
+                        <Ellipse Canvas.Left="5" Canvas.Top="5" Width="11" Height="11" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" StrokeThickness="1.3" />
+                    </Canvas>
+                </ToggleButton>
+                <ToggleButton x:Name="RulerButton" Style="{StaticResource IconToggle}" Content="&#xED5E;" ToolTip="Ruler (Ctrl+R)" Click="OnRuler" />
+                <ToggleButton x:Name="CropButton" Style="{StaticResource IconToggle}" Content="&#xE7A8;" ToolTip="Crop" Click="OnToolClick" Tag="Crop" />
+                <ToggleButton x:Name="TextActionsButton" Style="{StaticResource IconToggle}" Content="&#xE8D2;" ToolTip="Text actions" Click="OnToolClick" Tag="TextActions" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="ZoomButton" Height="36" Padding="10,0" Margin="2,0" Background="Transparent" BorderThickness="0" ToolTip="Zoom" Click="OnZoomMenu">
+                    <TextBlock x:Name="ZoomText" Text="100%" />
+                </Button>
+                <Button Style="{StaticResource IconButton}" Content="&#xE74E;" ToolTip="Save as (Ctrl+S)" Click="OnSave" />
+                <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" ToolTip="Copy (Ctrl+C)" Click="OnCopy" />
+                <Button Style="{StaticResource IconButton}" Content="&#xE72D;" ToolTip="Share" Click="OnShare" />
+                <Button x:Name="ImageMoreButton" Style="{StaticResource IconButton}" Content="&#xE712;" ToolTip="See more" Click="OnMore" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Video bar -->
+        <Grid x:Name="VideoBar" Grid.Row="2" Margin="8,0,8,4" Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button Style="{StaticResource TextButton}" Click="OnTrim" ToolTip="Trim">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE78A;" VerticalAlignment="Center" />
+                        <TextBlock Text="Trim" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource TextButton}" Click="OnExportGif" ToolTip="Export GIF">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE91B;" VerticalAlignment="Center" />
+                        <TextBlock Text="Export GIF" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource IconButton}" Content="&#xE74E;" ToolTip="Save as (Ctrl+S)" Click="OnSave" />
+                <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" ToolTip="Copy (Ctrl+C)" Click="OnCopy" />
+                <Button Style="{StaticResource IconButton}" Content="&#xE72D;" ToolTip="Share" Click="OnShare" />
+                <Button x:Name="VideoMoreButton" Style="{StaticResource IconButton}" Content="&#xE712;" ToolTip="See more" Click="OnMore" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Text bar -->
+        <Grid x:Name="TextBar" Grid.Row="2" Margin="8,0,8,4" Visibility="Collapsed">
+            <TextBlock x:Name="TextStatsText" VerticalAlignment="Center" Margin="8,0" Opacity="0.75" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource IconButton}" Content="&#xE74E;" ToolTip="Save as text file (Ctrl+S)" Click="OnSave" />
+                <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" ToolTip="Copy selection, or all text (Ctrl+C)" Click="OnCopy" />
+                <Button Style="{StaticResource IconButton}" Content="&#xE72D;" ToolTip="Share" Click="OnShare" />
+                <Button Style="{StaticResource IconButton}" Content="&#xE712;" ToolTip="See more" Click="OnMore" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Color bar -->
+        <Grid x:Name="ColorBar" Grid.Row="2" Margin="8,0,8,4" Visibility="Collapsed">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" ToolTip="Copy in the format chosen in Settings (Ctrl+C)" Click="OnCopy" />
+                <Button Style="{StaticResource IconButton}" Content="&#xE712;" ToolTip="See more" Click="OnMore" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Contextual tool options -->
+        <Border x:Name="OptionsBar" Grid.Row="3" Margin="8,0,8,4" Padding="8,4" CornerRadius="6" Visibility="Collapsed"
+                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+            <Grid>
+                <StackPanel x:Name="PenOptions" Orientation="Horizontal" Visibility="Collapsed">
+                    <StackPanel x:Name="PenSwatches" Orientation="Horizontal" />
+                    <TextBlock Text="Size" VerticalAlignment="Center" Margin="12,0,6,0" />
+                    <Slider x:Name="PenSize" Width="140" Minimum="1" Maximum="24" Value="4" VerticalAlignment="Center" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="OnInkOptionChanged" />
+                </StackPanel>
+                <StackPanel x:Name="HighlighterOptions" Orientation="Horizontal" Visibility="Collapsed">
+                    <StackPanel x:Name="HighlighterSwatches" Orientation="Horizontal" />
+                    <TextBlock Text="Size" VerticalAlignment="Center" Margin="12,0,6,0" />
+                    <Slider x:Name="HighlighterSize" Width="140" Minimum="6" Maximum="48" Value="18" VerticalAlignment="Center" IsSnapToTickEnabled="True" TickFrequency="2" ValueChanged="OnInkOptionChanged" />
+                </StackPanel>
+                <StackPanel x:Name="ShapeOptions" Orientation="Horizontal" Visibility="Collapsed">
+                    <RadioButton x:Name="ShapeRect" GroupName="ShapeKind" Style="{StaticResource {x:Type ToggleButton}}" Width="36" Height="32" Margin="1" IsChecked="True" ToolTip="Rectangle" Checked="OnShapeKind" Tag="Rectangle">
+                        <Rectangle Width="16" Height="12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.5" />
+                    </RadioButton>
+                    <RadioButton GroupName="ShapeKind" Style="{StaticResource {x:Type ToggleButton}}" Width="36" Height="32" Margin="1" ToolTip="Oval" Checked="OnShapeKind" Tag="Ellipse">
+                        <Ellipse Width="16" Height="12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.5" />
+                    </RadioButton>
+                    <RadioButton GroupName="ShapeKind" Style="{StaticResource {x:Type ToggleButton}}" Width="36" Height="32" Margin="1" ToolTip="Line" Checked="OnShapeKind" Tag="Line">
+                        <Line X1="0" Y1="12" X2="16" Y2="0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.5" />
+                    </RadioButton>
+                    <RadioButton GroupName="ShapeKind" Style="{StaticResource {x:Type ToggleButton}}" Width="36" Height="32" Margin="1" ToolTip="Arrow" Checked="OnShapeKind" Tag="Arrow">
+                        <Path Data="M0,12 L16,0 M9,0 L16,0 L16,7" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="1.5" />
+                    </RadioButton>
+                    <Button x:Name="EmojiButton" Width="36" Height="32" Margin="1" Content="🙂" FontFamily="Segoe UI Emoji" ToolTip="Emoji" Click="OnEmojiButton" />
+                    <TextBlock Text="Outline" VerticalAlignment="Center" Margin="12,0,4,0" />
+                    <StackPanel x:Name="OutlineSwatches" Orientation="Horizontal" />
+                    <TextBlock Text="Fill" VerticalAlignment="Center" Margin="12,0,4,0" />
+                    <StackPanel x:Name="FillSwatches" Orientation="Horizontal" />
+                    <TextBlock Text="Opacity" VerticalAlignment="Center" Margin="12,0,4,0" />
+                    <Slider x:Name="FillOpacity" Width="80" Minimum="10" Maximum="100" Value="100" VerticalAlignment="Center" ValueChanged="OnShapeOptionChanged" ToolTip="Fill opacity" />
+                    <TextBlock Text="Size" VerticalAlignment="Center" Margin="12,0,4,0" />
+                    <Slider x:Name="ShapeThickness" Width="80" Minimum="1" Maximum="20" Value="4" VerticalAlignment="Center" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="OnShapeOptionChanged" />
+                    <Button x:Name="DeleteShapeButton" Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="Delete selected shape (Delete)" Click="OnDeleteShape" IsEnabled="False" />
+                    <Popup x:Name="EmojiPopup" PlacementTarget="{Binding ElementName=EmojiButton}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
+                        <Border Padding="6" CornerRadius="8" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" BorderBrush="{DynamicResource SurfaceStrokeColorDefaultBrush}" BorderThickness="1">
+                            <WrapPanel x:Name="EmojiPanel" Width="328" />
+                        </Border>
+                    </Popup>
+                </StackPanel>
+                <StackPanel x:Name="CropOptions" Orientation="Horizontal" Visibility="Collapsed">
+                    <TextBlock Text="Drag the corners or edges to crop." VerticalAlignment="Center" Margin="4,0,12,0" />
+                    <Button Style="{StaticResource TextButton}" Click="OnApplyCrop">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE73E;" VerticalAlignment="Center" />
+                            <TextBlock Text="Apply (Enter)" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource TextButton}" Content="Cancel (Esc)" Click="OnCancelCrop" />
+                </StackPanel>
+                <StackPanel x:Name="TextOptions" Orientation="Horizontal" Visibility="Collapsed">
+                    <Button Style="{StaticResource TextButton}" Content="Copy all text" Click="OnCopyAllText" />
+                    <Button x:Name="CopySelectedTextButton" Style="{StaticResource TextButton}" Content="Copy selected" Click="OnCopySelectedText" IsEnabled="False" />
+                    <Button x:Name="RedactButton" Style="{StaticResource TextButton}" Click="OnQuickRedact">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xED1A;" VerticalAlignment="Center" />
+                            <TextBlock Text="Quick redact" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock x:Name="TextStatus" VerticalAlignment="Center" Margin="12,0,0,0" Opacity="0.8" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Content -->
+        <Grid x:Name="ContentHost" Grid.Row="4">
+            <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="460">
+                <Image Source="pack://application:,,,/Assets/AppIcon-512.png" Width="96" Height="96" Margin="0,0,0,16" />
+                <TextBlock x:Name="EmptyTitle" Text="Press Ctrl+N to start a snip." FontSize="16" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                <TextBlock x:Name="EmptyHint" Margin="0,8,0,0" Opacity="0.75" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+            </StackPanel>
+            <Button x:Name="TextBadge" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" Padding="14,6" Visibility="Collapsed" Click="OnTextBadge" ToolTip="Text was found in this snip">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE8D2;" VerticalAlignment="Center" />
+                    <TextBlock Text="Text actions" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Status -->
+        <DockPanel Grid.Row="5" Margin="12,2,12,6">
+            <TextBlock x:Name="DimensionsText" DockPanel.Dock="Right" Opacity="0.75" />
+            <TextBlock x:Name="StatusText" Opacity="0.75" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+    </Grid>
+</Window>

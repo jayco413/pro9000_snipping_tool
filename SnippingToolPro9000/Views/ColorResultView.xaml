@@ -1,0 +1,50 @@
+<UserControl x:Class="SnippingToolPro9000.Views.ColorResultView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="24,12,24,16" MaxWidth="900">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Margin="0,0,24,0">
+                <Border x:Name="Swatch" Width="200" Height="200" CornerRadius="8" BorderThickness="1" BorderBrush="#40808080" />
+                <TextBlock x:Name="HexText" FontSize="22" FontWeight="SemiBold" Margin="0,12,0,0" HorizontalAlignment="Center" />
+                <TextBlock x:Name="NameText" Opacity="0.75" HorizontalAlignment="Center" Margin="0,2,0,0" />
+
+                <TextBlock Text="Tints and shades" Margin="0,20,0,6" FontWeight="SemiBold" />
+                <StackPanel x:Name="Palette" Orientation="Horizontal" />
+
+                <TextBlock Text="Complementary" Margin="0,16,0,6" FontWeight="SemiBold" />
+                <Button x:Name="ComplementButton" HorizontalAlignment="Left" Padding="4" Click="OnComplement" ToolTip="Copy">
+                    <StackPanel Orientation="Horizontal">
+                        <Border x:Name="ComplementSwatch" Width="24" Height="24" CornerRadius="4" BorderThickness="1" BorderBrush="#40808080" />
+                        <TextBlock x:Name="ComplementText" Margin="8,0,4,0" VerticalAlignment="Center" FontFamily="Consolas" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <ItemsControl x:Name="Notations" Grid.Column="1" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,0,0,4" Padding="12,6" CornerRadius="6" BorderThickness="1"
+                                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="140" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" Opacity="0.8" />
+                                <TextBox Grid.Column="1" Text="{Binding Value, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                                         VerticalAlignment="Center" FontFamily="Consolas" FontSize="14" />
+                                <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE8C8;" ToolTip="Copy" Tag="{Binding Value}" Click="OnCopyRow" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

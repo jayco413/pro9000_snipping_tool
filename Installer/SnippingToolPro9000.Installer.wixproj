@@ -1,0 +1,24 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!--
+    Builds SnippingToolPro9000-Setup.msi. WiX 5 is used deliberately: v6 and later require the Open Source
+    Maintenance Fee for revenue-generating use.
+    The app is published self-contained first, so the target PC needs no .NET runtime.
+  -->
+  <PropertyGroup>
+    <OutputName>SnippingToolPro9000-Setup</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- ICE61 warns about AllowSameVersionUpgrades, which is deliberate (see Package.wxs). -->
+    <SuppressIces>ICE61</SuppressIces>
+    <AppProject>$(MSBuildThisFileDirectory)..\SnippingToolPro9000\SnippingToolPro9000.csproj</AppProject>
+    <AppPublishDir>$(MSBuildThisFileDirectory)obj\$(Configuration)\publish\</AppPublishDir>
+    <DefineConstants>PublishDir=$(AppPublishDir);AssetsDir=$(MSBuildThisFileDirectory)..\Assets\</DefineConstants>
+  </PropertyGroup>
+
+  <!-- The output path is passed without its trailing backslash, which would otherwise escape the closing quote.
+       A separate dotnet process keeps the app's own build settings (x64, self-contained) out of the WiX build. -->
+  <Target Name="PublishApp" BeforeTargets="BeforeBuild">
+    <RemoveDir Directories="$(AppPublishDir)" />
+    <Exec Command="dotnet publish &quot;$(AppProject)&quot; -c $(Configuration) -p:Platform=x64 -r win-x64 --self-contained true -o &quot;$(AppPublishDir.TrimEnd('\'))&quot; -nologo" />
+  </Target>
+</Project>

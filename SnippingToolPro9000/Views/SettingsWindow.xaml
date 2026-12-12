@@ -1,0 +1,226 @@
+<Window x:Class="SnippingToolPro9000.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Settings - Snipping Tool Pro 9000"
+        Icon="pack://application:,,,/Assets/AppIcon.ico"
+        Width="720"
+        Height="760"
+        MinWidth="520"
+        WindowStartupLocation="CenterOwner">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,12,24,24">
+            <TextBlock Text="Settings" FontSize="26" FontWeight="SemiBold" Margin="0,8,0,4" />
+
+            <TextBlock Text="Snipping" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <CheckBox x:Name="PrintScreen" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                    <StackPanel>
+                        <TextBlock Text="Use the Print Screen key to open a snip" />
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="Print Screen opens the snipping overlay while Snipping Tool Pro 9000 is running. Alt+Print Screen and other combinations still go to Windows." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <CheckBox x:Name="WindowsSnippingShortcuts" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                    <StackPanel>
+                        <TextBlock Text="Use Windows+Shift+S and Windows+Shift+R" />
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="Windows+Shift+S opens a snip and Windows+Shift+R starts a recording here instead of in the screenshot tool built into Windows, while Snipping Tool Pro 9000 is running." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <CheckBox x:Name="AutoCopyScreenshots" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                    <StackPanel>
+                        <TextBlock Text="Automatically copy changes" />
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="Edited screenshots are copied to the clipboard as you mark them up." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <StackPanel>
+                    <DockPanel>
+                        <CheckBox x:Name="AutoSaveScreenshots" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                        <StackPanel>
+                            <TextBlock Text="Automatically save original screenshots" />
+                            <TextBlock Style="{StaticResource SettingDescription}" Text="Every snip is saved as a PNG when it is taken." />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,10,0,0">
+                        <Button DockPanel.Dock="Right" Content="Change" Padding="12,4" Click="OnChangeScreenshotsFolder" />
+                        <TextBlock x:Name="ScreenshotsFolder" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.8" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <CheckBox x:Name="AskToSaveScreenshots" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                    <StackPanel>
+                        <TextBlock Text="Ask to save edited screenshots" />
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="Closing a window with unsaved markup asks whether to save it." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <CheckBox x:Name="MultipleWindows" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                    <StackPanel>
+                        <TextBlock Text="Open new captures in a new window" />
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="Off: each new snip, recording, text or color opens as a new tab in the window you used last. On: each opens in its own window." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <StackPanel>
+                    <DockPanel>
+                        <CheckBox x:Name="AddBorder" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                        <StackPanel>
+                            <TextBlock Text="Add border to each screenshot" />
+                            <TextBlock Style="{StaticResource SettingDescription}" Text="Draws an outline around every new snip." />
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel x:Name="BorderOptions" Orientation="Horizontal" Margin="0,10,0,0">
+                        <TextBlock Text="Color" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        <StackPanel x:Name="BorderSwatches" Orientation="Horizontal" />
+                        <TextBlock Text="Thickness" VerticalAlignment="Center" Margin="16,0,6,0" />
+                        <Slider x:Name="BorderSize" Width="140" Minimum="1" Maximum="20" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" ValueChanged="OnSliderChanged" />
+                        <TextBlock x:Name="BorderThicknessText" VerticalAlignment="Center" Margin="8,0,0,0" Width="40" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <CheckBox x:Name="PreScan" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                    <StackPanel>
+                        <TextBlock Text="Detect text in screenshots" />
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="Scan each snip for text on this device and show a Text actions button when text is found." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <CheckBox x:Name="RemoveLineBreaks" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                    <StackPanel>
+                        <TextBlock Text="Remove line breaks from copied text" />
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="Applies to Text extractor and Text actions." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <ComboBox x:Name="ColorFormatCombo" DockPanel.Dock="Right" Width="120" VerticalAlignment="Center" SelectionChanged="OnSelectionChanged" />
+                    <StackPanel>
+                        <TextBlock Text="Color picker format" />
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="The format copied when you pick a color." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock Text="Screen recording" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <CheckBox x:Name="AutoCopyRecordings" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                    <StackPanel>
+                        <TextBlock Text="Automatically copy changes" />
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="New and trimmed recordings are copied to the clipboard as files." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <StackPanel>
+                    <DockPanel>
+                        <CheckBox x:Name="AutoSaveRecordings" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                        <StackPanel>
+                            <TextBlock Text="Automatically save original screen recordings" />
+                            <TextBlock Style="{StaticResource SettingDescription}" Text="Recordings are written straight to the folder below." />
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,10,0,0">
+                        <Button DockPanel.Dock="Right" Content="Change" Padding="12,4" Click="OnChangeRecordingsFolder" />
+                        <TextBlock x:Name="RecordingsFolder" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="0.8" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <CheckBox x:Name="AskToSaveRecordings" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                    <StackPanel>
+                        <TextBlock Text="Ask to save unsaved recordings" />
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="When auto save is off, closing the window asks whether to keep the recording." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <CheckBox x:Name="Microphone" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                    <TextBlock Text="Include microphone input by default when a screen recording starts" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <CheckBox x:Name="SystemAudio" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                    <TextBlock Text="Include system audio by default when a screen recording starts" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+
+            <TextBlock Text="Tabs" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <CheckBox x:Name="ContinueSession" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                    <StackPanel>
+                        <TextBlock Text="Continue previous session" />
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="Closing the last window keeps its tabs, including unsaved markup and recordings, and opens them again next time. Off: closing asks about unsaved changes (if the ask-to-save settings are on) and starts fresh." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock Text="Shortcuts and background" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource SettingCard}">
+                <DockPanel>
+                    <CheckBox x:Name="RunInBackground" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                    <StackPanel>
+                        <TextBlock Text="Keep running in the notification area" />
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="Closing the last window keeps shortcuts and the Print Screen key working." />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+                <StackPanel>
+                    <DockPanel>
+                        <CheckBox x:Name="GlobalHotkeys" DockPanel.Dock="Right" VerticalAlignment="Center" Checked="OnChanged" Unchecked="OnChanged" />
+                        <StackPanel>
+                            <TextBlock Text="Global keyboard shortcuts" />
+                            <TextBlock Style="{StaticResource SettingDescription}" Text="Win+Shift+S and Win+Shift+R belong to Windows, so this app uses its own shortcuts. Change them in appsettings.json." />
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock x:Name="HotkeyList" Margin="0,10,0,0" FontFamily="Consolas" Opacity="0.85" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Appearance" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource SettingCard}">
+                <StackPanel>
+                    <TextBlock Text="App theme" />
+                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                        <RadioButton x:Name="ThemeLight" Content="Light" GroupName="Theme" Margin="0,0,16,0" Checked="OnChanged" />
+                        <RadioButton x:Name="ThemeDark" Content="Dark" GroupName="Theme" Margin="0,0,16,0" Checked="OnChanged" />
+                        <RadioButton x:Name="ThemeSystem" Content="Use system setting" GroupName="Theme" Checked="OnChanged" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="About" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource SettingCard}">
+                <StackPanel Orientation="Horizontal">
+                    <Image Source="pack://application:,,,/Assets/AppIcon-512.png" Width="48" Height="48" />
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Snipping Tool Pro 9000" FontWeight="SemiBold" />
+                        <TextBlock x:Name="VersionText" Style="{StaticResource SettingDescription}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

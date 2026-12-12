@@ -1,0 +1,13 @@
+<Window x:Class="SnippingToolPro9000.Views.RecordingFrameWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Recording area"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True">
+    <Border x:Name="Frame" BorderThickness="3" BorderBrush="#FFE81123" />
+</Window>

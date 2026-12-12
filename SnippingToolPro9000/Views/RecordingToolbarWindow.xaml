@@ -1,0 +1,29 @@
+<Window x:Class="SnippingToolPro9000.Views.RecordingToolbarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Snipping Tool Pro 9000 recording"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="{DynamicResource SolidBackgroundFillColorBaseBrush}">
+    <Border Padding="4" BorderThickness="1" BorderBrush="{DynamicResource SurfaceStrokeColorDefaultBrush}" MouseLeftButtonDown="OnDrag">
+        <StackPanel Orientation="Horizontal">
+            <Button x:Name="StartButton" Height="36" Padding="12,0" Margin="2,0" Click="OnStart" ToolTip="Start recording">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="12" Height="12" Fill="#FFE81123" VerticalAlignment="Center" />
+                    <TextBlock Text="Start" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <TextBlock x:Name="TimerText" Text="0:00" Width="64" FontFamily="Consolas" FontSize="16" VerticalAlignment="Center" TextAlignment="Center" Visibility="Collapsed" />
+            <Button x:Name="PauseButton" Style="{StaticResource IconButton}" Content="&#xE769;" ToolTip="Pause" Click="OnPause" Visibility="Collapsed" />
+            <Button x:Name="StopButton" Style="{StaticResource IconButton}" Content="&#xE71A;" ToolTip="Stop" Click="OnStop" Visibility="Collapsed" Foreground="#FFE81123" />
+            <Rectangle Width="1" Margin="4,6" Fill="{DynamicResource DividerStrokeColorDefaultBrush}" />
+            <ToggleButton x:Name="MicButton" Style="{StaticResource IconToggle}" Content="&#xE720;" ToolTip="Microphone" Click="OnMic" />
+            <ToggleButton x:Name="SystemAudioButton" Style="{StaticResource IconToggle}" Content="&#xE767;" ToolTip="System audio" Click="OnSystemAudio" />
+            <Rectangle Width="1" Margin="4,6" Fill="{DynamicResource DividerStrokeColorDefaultBrush}" />
+            <Button x:Name="DiscardButton" Style="{StaticResource IconButton}" Content="&#xE74D;" ToolTip="Discard" Click="OnDiscard" />
+        </StackPanel>
+    </Border>
+</Window>
