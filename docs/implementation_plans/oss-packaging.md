@@ -40,7 +40,8 @@ workflow (self-contained win-x64 zip + MSI), a first public release `v1.0.0`, an
 - [x] [Model: anthropic/claude-opus-5-5] Portability gate: `tools/Test-Portability.ps1` + `.portability-allow`, run in CI before restore; SECURITY/CODE_OF_CONDUCT re-copied without a personal e-mail; LF `.sha256` files.
 - [x] [Model: anthropic/claude-opus-5-5] Dependabot PRs #22, #23, #26, #28 merged on green; #24, #27 asked to rebase.
 - [x] [Model: anthropic/claude-opus-5-5] Release PR #31 to master, sync-back #32; tag `v1.0.0`; release workflow run 49028916233 green; zip checksum verified, contents and exe version (1.0.0+88b9169, Slade Digital, LLC) checked. Dependabot alerts + security updates enabled.
-- [ ] [Model: anthropic/claude-opus-5-5] Flip public: BLOCKED by coordinator rule (commit e-mails other than the public identity in history). Needs the owner.
+- [x] [Model: anthropic/claude-opus-5-5] Republish with a fresh single-commit history (owner decision: the old history contained commit e-mails other than the public identity). Full history, PR and release exports archived privately; the GitHub repository was deleted and recreated under the same name. PR numbers and run IDs above refer to the archived history.
+- [ ] [Model: anthropic/claude-opus-5-5] Re-tag `v1.0.0` on the new `master` so the release workflow rebuilds the release; flip public; enable secret scanning, push protection, Dependabot alerts and updates, private vulnerability reporting.
 
 ## Code paths and validation
 
@@ -69,9 +70,8 @@ Affected areas: back end (C# comments, project metadata), WPF UI text (one strin
 - Icons: `Assets/AppIcon*.png/.ico` and `TrayIcon*` were reviewed. They are original artwork (scissors over a
   dashed selection with orange corner brackets, "Pro 9000" badge) and do not reproduce the operating system tool's
   icon, so they were kept.
-- History (not rewritten, by coordinator decision): 17 commits authored as the owner's employer e-mail address,
-  commit messages with the old comparison wording, and the removed `Guidelines/` copies
-  (which mention employer-internal application names) remain in history and in GitHub PR refs.
+- History: replaced by a fresh single-commit history at the public republish (see the checklist); the earlier
+  history is archived privately by the maintainer.
 - Independent review: this session cannot start sub-agents, so the review is a stricter self-review posted as
   `Code Review NNN` PR threads (documented fallback per `CHECKIN_GUIDELINES.md`).
 
