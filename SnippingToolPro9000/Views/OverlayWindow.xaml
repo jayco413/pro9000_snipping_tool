@@ -48,6 +48,7 @@
                 <ToggleButton x:Name="FreeformButton" Style="{StaticResource IconToggle}" Content="&#xEDFB;" ToolTip="Freeform" Click="OnFreeform" />
                 <ToggleButton x:Name="WindowButton" Style="{StaticResource IconToggle}" Content="&#xE737;" ToolTip="Window" Click="OnWindow" />
                 <ToggleButton x:Name="FullScreenButton" Style="{StaticResource IconToggle}" Content="&#xE740;" ToolTip="Full screen" Click="OnFullScreen" />
+                <ToggleButton x:Name="ScrollingButton" Style="{StaticResource IconToggle}" Content="&#xEC8F;" ToolTip="Scrolling window" Click="OnScrolling" />
                 <Rectangle x:Name="ToolSeparator" Width="1" Margin="6,6" Fill="{DynamicResource DividerStrokeColorDefaultBrush}" />
                 <ToggleButton x:Name="TextExtractorButton" Style="{StaticResource IconToggle}" Content="&#xE8D2;" ToolTip="Text extractor" Click="OnTextExtractor" />
                 <ToggleButton x:Name="ColorPickerButton" Style="{StaticResource IconToggle}" Content="&#xEF3C;" ToolTip="Color picker" Click="OnColorPicker" />

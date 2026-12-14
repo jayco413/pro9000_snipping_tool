@@ -221,6 +221,10 @@ namespace SnippingToolPro9000.Services
 
                 switch (result.Action)
                 {
+                    case OverlayAction.Snip when result.ScrollTarget is { } target:
+                        // Our windows stay hidden while the target scrolls, so they are not captured over it.
+                        FinishSnip(await _services.ScrollingCapturer.CaptureAsync(target), origin, hidden);
+                        break;
                     case OverlayAction.Snip:
                         HandleSnip(result, origin, hidden);
                         break;
@@ -297,10 +301,16 @@ namespace SnippingToolPro9000.Services
 
         private void HandleSnip(OverlayResult result, EditorWindow? origin, List<Window> hidden)
         {
-            var settings = _services.Settings;
             var image = result.Mode == CaptureMode.Freeform && result.FreeformPath != null
                 ? _services.ImageBuilder.CropFreeform(result.Screen, result.FreeformPath)
                 : _services.ImageBuilder.Crop(result.Screen, result.Region);
+            FinishSnip(image, origin, hidden);
+        }
+
+        /// <summary>Applies the snip settings (border, clipboard, auto-save) and opens the snip in the editor.</summary>
+        private void FinishSnip(BitmapSource image, EditorWindow? origin, List<Window> hidden)
+        {
+            var settings = _services.Settings;
             if (settings.AddBorder)
             {
                 image = _services.ImageBuilder.AddBorder(image, BrushFactory.ToColor(settings.BorderColor, Colors.Black), settings.BorderThickness);

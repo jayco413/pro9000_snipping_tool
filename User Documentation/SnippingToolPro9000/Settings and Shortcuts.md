@@ -65,7 +65,7 @@ An administrator can change the global hotkeys in `appsettings.json` next to the
 
 | Switch | Action |
 | --- | --- |
-| `--snip [rectangle\|freeform\|window\|fullscreen]` | Start a snip, optionally in a given mode |
+| `--snip [rectangle\|freeform\|window\|fullscreen\|scrolling]` | Start a snip, optionally in a given mode |
 | `--record` | Start a screen recording |
 | `--text` | Start the text extractor |
 | `--color` | Start the color picker |

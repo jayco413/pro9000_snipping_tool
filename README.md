@@ -18,7 +18,8 @@ text and colors are captures of their own, and everything runs locally with no a
 
 ## Features
 
-- **Snips**: rectangle, freeform, window and full screen, with optional 3/5/10-second delay.
+- **Snips**: rectangle, freeform, window, full screen and scrolling window (scrolls a window to the end and joins it
+  into one tall image), with optional 3/5/10-second delay.
 - **Markup**: pen, highlighter, eraser, shapes and emoji, ruler with snapping, crop, zoom, undo/redo.
 - **Tabs**: each capture opens in its own tab; drag tabs between windows; your session is kept.
 - **Screen recording** to MP4 with microphone and system audio, trim, and GIF export.

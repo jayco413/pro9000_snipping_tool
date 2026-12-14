@@ -73,6 +73,10 @@ namespace SnippingToolPro9000.Domain.Services
                 case "freeform":
                     mode = CaptureMode.Freeform;
                     return true;
+                case "scrolling":
+                case "scroll":
+                    mode = CaptureMode.Scrolling;
+                    return true;
                 default:
                     mode = CaptureMode.Rectangle;
                     return false;

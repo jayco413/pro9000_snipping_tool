@@ -2,6 +2,7 @@ using SnippingToolPro9000.Domain.Models;
 using SnippingToolPro9000.Domain.Services;
 using SnippingToolPro9000.Platform.Capture;
 using SnippingToolPro9000.Platform.Imaging;
+using SnippingToolPro9000.Platform.Input;
 using SnippingToolPro9000.Platform.Media;
 using SnippingToolPro9000.Platform.Ocr;
 using SnippingToolPro9000.Platform.Sharing;
@@ -18,6 +19,7 @@ namespace SnippingToolPro9000.Services
         {
             SettingsStore = settingsStore;
             Configuration = configuration;
+            ScrollingCapturer = new ScrollingCapturer(ScreenCapturer, new ScrollInput());
             Settings = settingsStore.Load();
         }
 
@@ -36,6 +38,10 @@ namespace SnippingToolPro9000.Services
         public MonitorEnumerator Monitors { get; } = new();
 
         public WindowEnumerator Windows { get; } = new();
+
+        public ScrollTargetLocator ScrollTargets { get; } = new();
+
+        public ScrollingCapturer ScrollingCapturer { get; }
 
         public CursorReader Cursor { get; } = new();
 
