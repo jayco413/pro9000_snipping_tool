@@ -27,5 +27,20 @@ namespace SnippingToolPro9000.Domain.Tests
             Assert.Equal(3, ScrollStepPlanner.NextNotches(3, ScrollMatch.NoMatch));
             Assert.Equal(1, ScrollStepPlanner.NextNotches(0, ScrollMatch.Unchanged));
         }
+
+        [Fact]
+        public void AStepThatMovesMuchLessThanItsNotchesShould_IsShort()
+        {
+            // 4 notches at 54 rows each should move 216; 63 means the content ran out part-way.
+            Assert.True(ScrollStepPlanner.IsShortStep(4, new ScrollMatch(ScrollMatchKind.Scrolled, 63, 4, 605), 54));
+        }
+
+        [Fact]
+        public void AFullStep_OrAnUnknownRate_IsNotShort()
+        {
+            Assert.False(ScrollStepPlanner.IsShortStep(4, new ScrollMatch(ScrollMatchKind.Scrolled, 216, 4, 605), 54));
+            Assert.False(ScrollStepPlanner.IsShortStep(4, new ScrollMatch(ScrollMatchKind.Scrolled, 63, 4, 605), 0));
+            Assert.False(ScrollStepPlanner.IsShortStep(4, ScrollMatch.NoMatch, 54));
+        }
     }
 }

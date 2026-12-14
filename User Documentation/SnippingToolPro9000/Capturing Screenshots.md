@@ -30,6 +30,7 @@ After you click, the app scrolls the window back to the top and then down to the
 - Press **Esc** to stop early. You get everything captured up to that point. The window you are capturing also receives the Esc key.
 - Toolbars, headers and status bars that stay in place appear once, at the top and bottom of the snip.
 - Panels beside the scrolling content that don't scroll, such as a fixed side menu, are repeated down the side of the snip. To avoid this, click the scrolling content itself; the outline shows what will be captured.
+- Only what is on screen can be captured: a part of the window that is under the taskbar or off the edge of the screen is left out. Move the window fully onto the screen first.
 - The window is left scrolled to the bottom.
 - Animated content (videos, moving adverts) can make the pieces fail to line up. Capture stops at that point.
 - Scrolling window is a snip mode only. It is not available for recordings, the text extractor or the color picker.

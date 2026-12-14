@@ -34,5 +34,53 @@ namespace SnippingToolPro9000.Platform.Input
 
         /// <summary>True while the Esc key is held down, whichever app has focus.</summary>
         public bool IsEscapeDown() => (NativeMethods.GetAsyncKeyState(NativeMethods.VkEscape) & 0x8000) != 0;
+
+        /// <summary>
+        /// Watches Esc until disposed. Call it on a thread that pumps messages (the UI thread). A capture checks for Esc
+        /// only between steps, about every half second, and a quick tap falls between two checks; a low-level keyboard
+        /// hook sees every press however short.
+        /// </summary>
+        public EscapeWatcher WatchEscape() => new(this);
+
+        /// <summary>Remembers whether Esc was pressed since it was created.</summary>
+        public sealed class EscapeWatcher : IDisposable
+        {
+            private readonly ScrollInput _input;
+            private readonly NativeMethods.LowLevelKeyboardProc _proc;
+            private IntPtr _hook;
+            private bool _pressed;
+
+            internal EscapeWatcher(ScrollInput input)
+            {
+                _input = input;
+
+                // Keep the delegate in a field: the hook holds only a native pointer.
+                _proc = HookCallback;
+                _hook = NativeMethods.SetWindowsHookEx(NativeMethods.WhKeyboardLl, _proc, NativeMethods.GetModuleHandle(null), 0);
+            }
+
+            /// <summary>True once Esc has been pressed (or, without a hook, while it is held down).</summary>
+            public bool Pressed => _pressed |= _input.IsEscapeDown();
+
+            public void Dispose()
+            {
+                if (_hook != IntPtr.Zero)
+                {
+                    NativeMethods.UnhookWindowsHookEx(_hook);
+                    _hook = IntPtr.Zero;
+                }
+            }
+
+            private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
+            {
+                if (nCode >= 0 && wParam == NativeMethods.WmKeyDown
+                    && Marshal.PtrToStructure<NativeMethods.KbdLlHookStruct>(lParam).VkCode == NativeMethods.VkEscape)
+                {
+                    _pressed = true;
+                }
+
+                return NativeMethods.CallNextHookEx(_hook, nCode, wParam, lParam);
+            }
+        }
     }
 }

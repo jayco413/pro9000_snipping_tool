@@ -23,6 +23,15 @@ namespace SnippingToolPro9000.Domain.Services
         /// </summary>
         public const int MaxScrollbarWidth = 48;
 
+        /// <summary>
+        /// Fewest rows two frames must still share for an offset to count. With only a sliver in common, rows of
+        /// look-alike content (lines of text that differ in a few characters) can line up by chance.
+        /// </summary>
+        public const int MinOverlapRows = 16;
+
+        /// <summary>Smallest share of the scrolling band that two frames must still share.</summary>
+        public const double MinOverlapShare = 0.125;
+
         private const ulong FnvOffset = 14695981039346656037;
         private const ulong FnvPrime = 1099511628211;
 
@@ -63,7 +72,8 @@ namespace SnippingToolPro9000.Domain.Services
 
             var bestOffset = 0;
             var bestMatches = 0;
-            for (var offset = 1; offset < bottom - top; offset++)
+            var minOverlap = Math.Max(MinOverlapRows, (int)Math.Ceiling((bottom - top) * MinOverlapShare));
+            for (var offset = 1; offset <= bottom - top - minOverlap; offset++)
             {
                 var informative = 0;
                 var matches = 0;

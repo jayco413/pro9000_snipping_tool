@@ -30,6 +30,29 @@ namespace SnippingToolPro9000.Domain.Tests
         }
 
         [Fact]
+        public void ASliverOfOverlap_IsNotAMatch()
+        {
+            // 140 of 150 band rows moved: 10 shared rows are too few to trust (look-alike rows line up by chance).
+            var frames = new ScrollFrames(60, 600, 20, 150, 10);
+
+            var match = ScrollOffsetFinder.Find(frames.At(50), frames.At(190));
+
+            Assert.Equal(ScrollMatchKind.NoMatch, match.Kind);
+        }
+
+        [Fact]
+        public void TheSmallestTrustedOverlap_StillMatches()
+        {
+            var frames = new ScrollFrames(60, 600, 20, 150, 10);
+            var offset = 150 - Math.Max(ScrollOffsetFinder.MinOverlapRows, (int)Math.Ceiling(150 * ScrollOffsetFinder.MinOverlapShare));
+
+            var match = ScrollOffsetFinder.Find(frames.At(50), frames.At(50 + offset));
+
+            Assert.Equal(ScrollMatchKind.Scrolled, match.Kind);
+            Assert.Equal(offset, match.Offset);
+        }
+
+        [Fact]
         public void MovingScrollbarThumbAndStaticSidebar_DoNotSpoilTheMatch()
         {
             var frames = new ScrollFrames(80, 1200, 20, 200, 10) { Scrollbar = true, Sidebar = true };

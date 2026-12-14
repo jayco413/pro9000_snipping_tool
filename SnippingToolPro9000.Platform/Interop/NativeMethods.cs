@@ -305,6 +305,11 @@ namespace SnippingToolPro9000.Platform.Interop
         [DllImport("user32.dll")]
         public static extern short GetAsyncKeyState(int vk);
 
+        public const uint MonitorDefaultToNearest = 2;
+
+        [DllImport("user32.dll")]
+        public static extern IntPtr MonitorFromPoint(Point point, uint flags);
+
         [DllImport("user32.dll")]
         public static extern IntPtr WindowFromPoint(Point point);
 

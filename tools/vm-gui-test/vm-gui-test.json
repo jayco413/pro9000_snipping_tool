@@ -1,0 +1,164 @@
+{
+  "name": "snipping-tool-scrolling",
+  "vms": [
+    "windows"
+  ],
+  "build": "dotnet publish SnippingToolPro9000/SnippingToolPro9000.csproj -c Release -r win-x64 --self-contained -p:Platform=x64 -o {out}/app",
+  "artifact": "{out}/app",
+  "app": "{app_dir}\\SnippingToolPro9000.exe",
+  "process": "SnippingToolPro9000",
+  "env": {
+    "SNIPPINGTOOLPRO9000_SCROLL_TRACE": "{work}\\scroll-trace.log"
+  },
+  "window": {
+    "x": 560,
+    "y": 20,
+    "width": 440,
+    "height": 400
+  },
+  "start_timeout": 90,
+  "settle": 1.0,
+  "files": [
+    {
+      "from": "tools/vm-gui-test/open-window.ps1",
+      "to": "open-window.ps1"
+    },
+    {
+      "from": "tools/vm-gui-test/start-snip.ps1",
+      "to": "start-snip.ps1"
+    },
+    {
+      "from": "tools/vm-gui-test/check-snip.ps1",
+      "to": "check-snip.ps1"
+    }
+  ],
+  "steps": [
+    {
+      "shot": "01-app-started"
+    },
+    {
+      "name": "Notepad, 400 lines: every line once, in order: window opens",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\open-window.ps1' -Arguments '-Kind notepad -Lines 400 -X 40 -Y 20 -Width 900 -Height 680'",
+      "expect": "RESULT OK"
+    },
+    {
+      "shot": "02-notepad-window"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\start-snip.ps1' -Arguments \"-App '{app_dir}\\SnippingToolPro9000.exe'\""
+    },
+    {
+      "wait": 3
+    },
+    {
+      "shot": "02-notepad-overlay"
+    },
+    {
+      "click": "(490, 360)"
+    },
+    {
+      "name": "Notepad, 400 lines: every line once, in order",
+      "guest": "& '{files}\\check-snip.ps1' -Lines 400 -CopyTo '{work}\\notepad-400.png'",
+      "expect": "RESULT PASS"
+    },
+    {
+      "shot": "02-notepad-editor"
+    },
+    {
+      "name": "short window (300 px), 120 lines: every line once, in order: window opens",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\open-window.ps1' -Arguments '-Kind notepad -Lines 120 -X 40 -Y 20 -Width 700 -Height 300'",
+      "expect": "RESULT OK"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\start-snip.ps1' -Arguments \"-App '{app_dir}\\SnippingToolPro9000.exe'\""
+    },
+    {
+      "wait": 3
+    },
+    {
+      "click": "(390, 170)"
+    },
+    {
+      "name": "short window (300 px), 120 lines: every line once, in order",
+      "guest": "& '{files}\\check-snip.ps1' -Lines 120 -CopyTo '{work}\\notepad-short.png'",
+      "expect": "RESULT PASS"
+    },
+    {
+      "name": "window partly under the taskbar, 200 lines: visible lines 1..n in order, taskbar left out: window opens",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\open-window.ps1' -Arguments '-Kind notepad -Lines 200 -X 40 -Y 300 -Width 800 -Height 700'",
+      "expect": "RESULT OK"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\start-snip.ps1' -Arguments \"-App '{app_dir}\\SnippingToolPro9000.exe'\""
+    },
+    {
+      "wait": 3
+    },
+    {
+      "click": "(440, 500)"
+    },
+    {
+      "name": "window partly under the taskbar, 200 lines: visible lines 1..n in order, taskbar left out",
+      "guest": "& '{files}\\check-snip.ps1' -Lines 200 -Partial -CopyTo '{work}\\notepad-taskbar.png'",
+      "expect": "RESULT PASS"
+    },
+    {
+      "name": "Esc mid-capture keeps lines 1..n in order: window opens",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\open-window.ps1' -Arguments '-Kind notepad -Lines 999 -X 40 -Y 20 -Width 900 -Height 680'",
+      "expect": "RESULT OK"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\start-snip.ps1' -Arguments \"-App '{app_dir}\\SnippingToolPro9000.exe'\""
+    },
+    {
+      "wait": 3
+    },
+    {
+      "click": "(490, 360)"
+    },
+    {
+      "wait": 6
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "name": "Esc mid-capture keeps lines 1..n in order",
+      "guest": "& '{files}\\check-snip.ps1' -Lines 999 -Partial -CopyTo '{work}\\notepad-esc.png'",
+      "expect": "RESULT PASS"
+    },
+    {
+      "name": "page with fixed header and side menu: every row once, header once: window opens",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\open-window.ps1' -Arguments '-Kind page -Lines 150 -X 40 -Y 20 -Width 1000 -Height 680'",
+      "expect": "RESULT OK"
+    },
+    {
+      "shot": "03-page-window"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\start-snip.ps1' -Arguments \"-App '{app_dir}\\SnippingToolPro9000.exe'\""
+    },
+    {
+      "wait": 3
+    },
+    {
+      "shot": "03-page-overlay"
+    },
+    {
+      "click": "(540, 360)"
+    },
+    {
+      "name": "page with fixed header and side menu: every row once, header once",
+      "guest": "& '{files}\\check-snip.ps1' -Lines 150 -Header 'Fixed page header' -CopyTo '{work}\\page.png'",
+      "expect": "RESULT PASS"
+    },
+    {
+      "shot": "03-page-editor"
+    },
+    {
+      "name": "scroll trace",
+      "guest": "Get-Content '{work}\\scroll-trace.log' | Select-String 'recover|end'",
+      "expect": "end"
+    }
+  ]
+}

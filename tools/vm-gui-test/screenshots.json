@@ -1,0 +1,118 @@
+{
+  "name": "snipping-tool-screenshots",
+  "vms": [
+    "windows"
+  ],
+  "build": "dotnet publish SnippingToolPro9000/SnippingToolPro9000.csproj -c Release -r win-x64 --self-contained -p:Platform=x64 -o {out}/app",
+  "artifact": "{out}/app",
+  "app": "{app_dir}\\SnippingToolPro9000.exe",
+  "process": "SnippingToolPro9000",
+  "window": {
+    "maximize": true
+  },
+  "start_timeout": 90,
+  "settle": 1.0,
+  "files": [
+    {
+      "from": "tools/vm-gui-test/open-window.ps1",
+      "to": "open-window.ps1"
+    },
+    {
+      "from": "tools/vm-gui-test/start-snip.ps1",
+      "to": "start-snip.ps1"
+    },
+    {
+      "from": "README.md",
+      "to": "README.md"
+    }
+  ],
+  "steps": [
+    {
+      "name": "Notepad with the README opens",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\open-window.ps1' -Arguments \"-Path '{files}\\README.md' -X 30 -Y 20 -Width 960 -Height 680\"",
+      "expect": "RESULT OK"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\start-snip.ps1' -Arguments \"-App '{app_dir}\\SnippingToolPro9000.exe' -Mode scrolling -PointAt '500,360'\""
+    },
+    {
+      "wait": 2
+    },
+    {
+      "shot": "overlay-scrolling"
+    },
+    {
+      "click": "(500, 360)"
+    },
+    {
+      "wait": 25
+    },
+    {
+      "shot": "editor-scrolling"
+    },
+    {
+      "name": "Notepad reopens at the top",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\open-window.ps1' -Arguments \"-Path '{files}\\README.md' -X 30 -Y 20 -Width 960 -Height 680\"",
+      "expect": "RESULT OK"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\start-snip.ps1' -Arguments \"-App '{app_dir}\\SnippingToolPro9000.exe' -Mode rectangle\""
+    },
+    {
+      "wait": 3
+    },
+    {
+      "drag": "(40, 362)",
+      "to": "(980, 662)"
+    },
+    {
+      "wait": 3
+    },
+    {
+      "shot": "editor-snip"
+    },
+    {
+      "click": "(425, 110)"
+    },
+    {
+      "wait": 1
+    },
+    {
+      "drag": "(520, 426)",
+      "to": "(962, 426)"
+    },
+    {
+      "drag": "(56, 534)",
+      "to": "(330, 534)"
+    },
+    {
+      "click": "(381, 110)"
+    },
+    {
+      "wait": 1
+    },
+    {
+      "drag": "(556, 545)",
+      "to": "(705, 545)"
+    },
+    {
+      "click": "(513, 110)"
+    },
+    {
+      "wait": 1
+    },
+    {
+      "drag": "(46, 376)",
+      "to": "(156, 402)"
+    },
+    {
+      "key": "Escape"
+    },
+    {
+      "wait": 1
+    },
+    {
+      "shot": "editor-markup"
+    }
+  ]
+}

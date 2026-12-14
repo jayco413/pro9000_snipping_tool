@@ -11,6 +11,14 @@ Written in C# with WPF on .NET 10.
 > Snipping Tool Pro 9000 is an independent open-source project. It is not affiliated with, endorsed by or
 > sponsored by Microsoft. Windows is a trademark of the Microsoft group of companies.
 
+## Screenshots
+
+![The editor with a snip marked up with the highlighter, pen and a rectangle](docs/screenshots/editor-markup.png)
+
+| Scrolling window snip: the overlay outlines the part that scrolls | The result: the whole document in one tall image |
+|---|---|
+| ![Capture overlay in scrolling-window mode over Notepad](docs/screenshots/capture-overlay.png) | ![The editor showing a 948 by 1906 pixel scrolling capture](docs/screenshots/scrolling-result.png) |
+
 ## Why
 
 A screenshot tool you can read, change and extend: every capture opens in a tab instead of replacing the last one,
@@ -83,6 +91,7 @@ dotnet build Installer/SnippingToolPro9000.Installer.wixproj -c Release
 | `SnippingToolPro9000.Domain/` | Platform-independent models and services (settings, tabs, file naming, GIF planning). |
 | `SnippingToolPro9000.Platform/` | Windows services: screen capture, recording (ScreenRecorderLib), OCR, keyboard hook, storage. |
 | `Tests/SnippingToolPro9000.Domain.Tests/` | xUnit tests. |
+| `tools/vm-gui-test/` | Opt-in real-desktop test of scrolling capture on a Windows VM, and the README screenshots. |
 | `Installer/` | WiX 5 MSI project. |
 | `User Documentation/` | End-user guide. |
 

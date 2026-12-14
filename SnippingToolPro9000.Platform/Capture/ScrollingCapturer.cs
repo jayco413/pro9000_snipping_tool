@@ -32,11 +32,14 @@ namespace SnippingToolPro9000.Platform.Capture
 
         private readonly ScreenCapturer _screen;
         private readonly ScrollInput _input;
+        private readonly Action<string>? _trace;
 
-        public ScrollingCapturer(ScreenCapturer screen, ScrollInput input)
+        /// <param name="trace">Optional diagnostics: receives one line per step (for tests and troubleshooting).</param>
+        public ScrollingCapturer(ScreenCapturer screen, ScrollInput input, Action<string>? trace = null)
         {
             _screen = screen;
             _input = input;
+            _trace = trace;
         }
 
         /// <summary>
@@ -48,45 +51,63 @@ namespace SnippingToolPro9000.Platform.Capture
         {
             ArgumentNullException.ThrowIfNull(target);
             var region = target.Bounds;
+            using var escape = _input.WatchEscape();
             WindowPlacement.ForceForeground(NativeMethods.GetAncestor(new IntPtr(target.Handle), NativeMethods.GaRoot));
             await Task.Delay(StartDelay);
 
             var frame = await CaptureSettledAsync(region);
-            frame = await ScrollToTopAsync(target, frame);
+            frame = await ScrollToTopAsync(target, frame, escape);
+            _trace?.Invoke($"start {region.Width}x{region.Height}");
 
             var stitcher = new ScrollStitcher(frame);
             var notches = 1;
-            for (var step = 0; step < MaxSteps && !stitcher.IsFull && !_input.IsEscapeDown(); step++)
+            var rowsPerNotch = 0.0;
+            var reachedEnd = false;
+            for (var step = 0; step < MaxSteps && !stitcher.IsFull && !escape.Pressed; step++)
             {
                 _input.Scroll(target.Point, notches);
                 var next = await CaptureAfterScrollAsync(region, frame);
                 var match = await Task.Run(() => stitcher.Add(next));
+                _trace?.Invoke($"step {step} notches={notches} {match.Kind} offset={match.Offset} band={match.Top}-{match.Bottom}");
                 if (match.Kind == ScrollMatchKind.Scrolled)
                 {
                     frame = next;
-                    notches = ScrollStepPlanner.NextNotches(notches, match);
+
+                    // A short step probably ran into the end of the content: don't grow the step from it, and stop at
+                    // the next step that does not line up rather than back up. If the app simply scrolls less per
+                    // notch than first measured, the next step is a full one at the new rate and capture goes on.
+                    reachedEnd = ScrollStepPlanner.IsShortStep(notches, match, rowsPerNotch);
+                    rowsPerNotch = (double)match.Offset / notches;
+                    if (!reachedEnd)
+                    {
+                        notches = ScrollStepPlanner.NextNotches(notches, match);
+                    }
+
                     continue;
                 }
 
-                if (match.Kind == ScrollMatchKind.Unchanged || notches == 1)
+                if (match.Kind == ScrollMatchKind.Unchanged || notches == 1 || reachedEnd)
                 {
                     break;
                 }
 
                 // Probably scrolled past the overlap: some apps speed up when the wheel turns quickly. Go back and
                 // take a smaller step; the stitcher still holds the last frame that lined up.
+                _trace?.Invoke($"recover: back {notches}, retry with {notches / 2}");
                 _input.Scroll(target.Point, -notches);
                 frame = await CaptureAfterScrollAsync(region, next);
                 notches /= 2;
             }
 
-            return ToBitmap(stitcher.Build());
+            var result = stitcher.Build();
+            _trace?.Invoke($"end {result.Width}x{result.Height}{(escape.Pressed ? " (Esc)" : string.Empty)}");
+            return ToBitmap(result);
         }
 
         /// <summary>Scrolls up until the content stops moving; returns the capture at the top.</summary>
-        private async Task<PixelFrame> ScrollToTopAsync(ScrollTarget target, PixelFrame frame)
+        private async Task<PixelFrame> ScrollToTopAsync(ScrollTarget target, PixelFrame frame, ScrollInput.EscapeWatcher escape)
         {
-            for (var step = 0; step < MaxScrollToTopSteps && !_input.IsEscapeDown(); step++)
+            for (var step = 0; step < MaxScrollToTopSteps && !escape.Pressed; step++)
             {
                 _input.Scroll(target.Point, -ScrollToTopNotches);
                 var next = await CaptureAfterScrollAsync(target.Bounds, frame);

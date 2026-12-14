@@ -14,7 +14,8 @@ namespace SnippingToolPro9000.Platform.Capture
 
         /// <summary>
         /// Walks down the child windows of <paramref name="window"/> under <paramref name="point"/> and picks the
-        /// scrolling area (see <see cref="ScrollTargetSelector"/>), clipped to the window's visible bounds.
+        /// scrolling area (see <see cref="ScrollTargetSelector"/>), clipped to the window's bounds and to the work area
+        /// of the monitor under the point, so a taskbar covering part of the window is not captured as content.
         /// </summary>
         public ScrollTarget Find(WindowInfo window, PixelPoint point)
         {
@@ -41,7 +42,25 @@ namespace SnippingToolPro9000.Platform.Capture
 
             var chosen = ScrollTargetSelector.Select(chain);
             var bounds = chosen.Bounds.Intersect(window.Bounds);
+            if (WorkArea(point) is { } work && !bounds.Intersect(work).IsEmpty)
+            {
+                bounds = bounds.Intersect(work);
+            }
+
             return new ScrollTarget(chosen.Handle, bounds.IsEmpty ? window.Bounds : bounds, point);
+        }
+
+        private static PixelRect? WorkArea(PixelPoint point)
+        {
+            var monitor = NativeMethods.MonitorFromPoint(new NativeMethods.Point { X = point.X, Y = point.Y }, NativeMethods.MonitorDefaultToNearest);
+            var info = new NativeMethods.MonitorInfoEx { Size = System.Runtime.InteropServices.Marshal.SizeOf<NativeMethods.MonitorInfoEx>(), DeviceName = string.Empty };
+            if (monitor == IntPtr.Zero || !NativeMethods.GetMonitorInfo(monitor, ref info))
+            {
+                return null;
+            }
+
+            var w = info.Work;
+            return new PixelRect(w.Left, w.Top, w.Right - w.Left, w.Bottom - w.Top);
         }
     }
 }

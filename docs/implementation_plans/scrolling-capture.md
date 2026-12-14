@@ -7,7 +7,7 @@ capturing as it goes, and stitches the captures into one tall image that is hand
 
 ## Branch
 
-`feature/scrolling-capture` from `develop`. No pull request yet.
+`feature/scrolling-capture` from `develop`, pull request into `develop`.
 
 ## What it does
 
@@ -46,8 +46,9 @@ snips").
 - [x] User documentation, README, CHANGELOG
 - [x] Release x64 build with zero warnings; domain tests pass
 - [x] Live check in Notepad (see below)
-- [ ] Live check of overshoot recovery and other apps (see Next steps)
-- [ ] Pull request into `develop`
+- [x] Live check of other apps, short windows, Esc and the end of the content on a Windows 11 VM (see below)
+- [x] README screenshots
+- [x] Pull request into `develop`
 
 ## Validation
 
@@ -71,16 +72,31 @@ snips").
   retries with half the notches. It was added because Notepad speeds up quick wheel bursts (5 notches moved 540 px
   instead of 288).
 
-## Next steps
+### VM check (Windows 11 VM, `tools/vm-gui-test/vm-gui-test.json`)
 
-1. **Testing sandbox.** Don't drive the mouse on the owner's desktop. Add a Windows Sandbox config (`.wsb`) and a
-   script that build their paths from the repository location. The config maps a self-contained publish read-only
-   and maps an output folder; the script opens test content, starts `--snip scrolling`, clicks, and saves the
-   clipboard image and screenshots. Windows Sandbox must be enabled as a Windows feature, which needs admin and a
-   reboot. Per `AGENTS.md`, keep it opt-in and out of the normal test run.
-2. Live-check in the sandbox: overshoot recovery, a short window (about 300 px tall), a browser page with a fixed
-   header and a side menu, Esc mid-capture, and the end-of-content stop.
-3. Open a PR into `develop`.
+Instead of Windows Sandbox (needs a Windows feature, admin and a reboot), the check runs on the Hyper-V test VM of
+[vm-gui-test](https://github.com/jayco413/jayco413_vm_gui_test), which needs no elevation. Result: 13/13 checks pass:
+Notepad 400 lines, a 300 px window, a window partly under the taskbar, Esc mid-capture, and an Edge page with a fixed
+header and side menu. See `tools/vm-gui-test/README.md`.
+
+The first runs found four bugs, now fixed:
+
+1. **Esc was missed.** It was read once per step (every ~0.5 s) with `GetAsyncKeyState`'s "down now" bit, so a quick
+   tap fell between checks. `ScrollInput.WatchEscape` now installs a low-level keyboard hook for the capture.
+2. **Duplicated lines at the end.** The last step of a document is short (the content runs out). The next step then
+   changed a few pixels without scrolling (NoMatch, not Unchanged), the capturer took that for an overshoot, scrolled
+   back, and the offset finder accepted a false match with ~12 shared rows of look-alike text. Fixes:
+   `ScrollStepPlanner.IsShortStep` (a short step does not grow the step, and the next mismatch ends the capture
+   instead of backing up) and `ScrollOffsetFinder.MinOverlapRows`/`MinOverlapShare` (at least 1/8 of the band, and
+   16 rows, must overlap).
+3. **The taskbar was captured.** A window reaching under the taskbar made the taskbar part of the target: its last
+   lines were hidden and the tray icons' animation kept the frames from matching. Targets are now clipped to the
+   monitor's work area.
+4. **Overshoot recovery** ran in the early runs (at the end of the content, which item 2 now handles). In the VM,
+   Notepad did not speed up quick wheel bursts, so a mid-content overshoot did not happen there; the recovery path is
+   unchanged and still covers it.
+
+Diagnostics: set `SNIPPINGTOOLPRO9000_SCROLL_TRACE` to a file path to log every step.
 
 ## Known limitations (documented for users)
 
@@ -88,9 +104,13 @@ snips").
 - Animated content can stop the capture early, where frames no longer line up.
 - Esc also reaches the captured app.
 - The window is left scrolled where capture ended.
+- Only what is on screen is captured: parts under the taskbar or off screen are left out.
 - Downgrade note: settings store enums as text. A build without this feature that reads
   `"LastCaptureMode": "Scrolling"` fails to deserialize settings and falls back to the defaults.
 
 ## Lessons learned
 
 - Synthetic test frames missed the "identical columns across rows" case that real text produces; live data found it.
+- Rows of text that differ in a few characters line up by chance when only a sliver overlaps: require a real overlap.
+- `GetAsyncKeyState` polling misses short key presses; use a low-level hook for "was it pressed".
+- Inside a Hyper-V guest, `SendInput` needs a console (VMConnect) attached.
