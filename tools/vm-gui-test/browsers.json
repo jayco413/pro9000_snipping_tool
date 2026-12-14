@@ -1,0 +1,163 @@
+{
+  "name": "snipping-tool-browsers",
+  "vms": [
+    "windows"
+  ],
+  "build": "dotnet publish SnippingToolPro9000/SnippingToolPro9000.csproj -c Release -r win-x64 --self-contained -p:Platform=x64 -o {out}/app",
+  "artifact": "{out}/app",
+  "app": "{app_dir}\\SnippingToolPro9000.exe",
+  "process": "SnippingToolPro9000",
+  "env": {
+    "SNIPPINGTOOLPRO9000_SCROLL_TRACE": "{work}\\scroll-trace.log"
+  },
+  "window": {
+    "x": 560,
+    "y": 20,
+    "width": 440,
+    "height": 400
+  },
+  "start_timeout": 90,
+  "settle": 1.0,
+  "files": [
+    {
+      "from": "tools/vm-gui-test/open-window.ps1",
+      "to": "open-window.ps1"
+    },
+    {
+      "from": "tools/vm-gui-test/start-snip.ps1",
+      "to": "start-snip.ps1"
+    },
+    {
+      "from": "tools/vm-gui-test/check-snip.ps1",
+      "to": "check-snip.ps1"
+    },
+    {
+      "from": "tools/vm-gui-test/install-browsers.ps1",
+      "to": "install-browsers.ps1"
+    }
+  ],
+  "steps": [
+    {
+      "name": "browsers ready (Edge pop-ups off, Chrome installed)",
+      "guest": "& '{files}\\install-browsers.ps1'",
+      "expect": "RESULT OK"
+    },
+    {
+      "name": "Edge, test page: window opens",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\open-window.ps1' -Arguments '-Kind page -Browser edge -Lines 150 -X 12 -Y 10 -Width 1000 -Height 700'",
+      "expect": "RESULT OK"
+    },
+    {
+      "wait": 1
+    },
+    {
+      "shot": "edge-page-1-window"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\start-snip.ps1' -Arguments \"-App '{app_dir}\\SnippingToolPro9000.exe'\""
+    },
+    {
+      "wait": 3
+    },
+    {
+      "click": "(560, 420)"
+    },
+    {
+      "name": "Edge, test page: every row once, header and footer once",
+      "guest": "& '{files}\\check-snip.ps1' -Lines 150 -Header 'Fixed page header' -Footer 'Fixed page footer' -CopyTo '{work}\\edge-page.png'",
+      "expect": "RESULT PASS"
+    },
+    {
+      "shot": "edge-page-2-editor"
+    },
+    {
+      "name": "Edge, Wikipedia article: window opens",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\open-window.ps1' -Arguments '-Kind page -Browser edge -Url https://en.wikipedia.org/wiki/Screenshot -X 12 -Y 10 -Width 1000 -Height 700'",
+      "expect": "RESULT OK"
+    },
+    {
+      "wait": 3
+    },
+    {
+      "shot": "edge-wiki-1-window"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\start-snip.ps1' -Arguments \"-App '{app_dir}\\SnippingToolPro9000.exe'\""
+    },
+    {
+      "wait": 3
+    },
+    {
+      "click": "(560, 420)"
+    },
+    {
+      "name": "Edge, Wikipedia article: no repeated text, reaches the end of the page",
+      "guest": "& '{files}\\check-snip.ps1' -RealPage -ExpectText 'last edited' -CopyTo '{work}\\edge-wiki.png'",
+      "expect": "RESULT PASS"
+    },
+    {
+      "shot": "edge-wiki-2-editor"
+    },
+    {
+      "name": "Chrome, test page: window opens",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\open-window.ps1' -Arguments '-Kind page -Browser chrome -Lines 150 -X 12 -Y 10 -Width 1000 -Height 700'",
+      "expect": "RESULT OK"
+    },
+    {
+      "wait": 1
+    },
+    {
+      "shot": "chrome-page-1-window"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\start-snip.ps1' -Arguments \"-App '{app_dir}\\SnippingToolPro9000.exe'\""
+    },
+    {
+      "wait": 3
+    },
+    {
+      "click": "(560, 420)"
+    },
+    {
+      "name": "Chrome, test page: every row once, header and footer once",
+      "guest": "& '{files}\\check-snip.ps1' -Lines 150 -Header 'Fixed page header' -Footer 'Fixed page footer' -CopyTo '{work}\\chrome-page.png'",
+      "expect": "RESULT PASS"
+    },
+    {
+      "shot": "chrome-page-2-editor"
+    },
+    {
+      "name": "Chrome, Wikipedia article: window opens",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\open-window.ps1' -Arguments '-Kind page -Browser chrome -Url https://en.wikipedia.org/wiki/Screenshot -X 12 -Y 10 -Width 1000 -Height 700'",
+      "expect": "RESULT OK"
+    },
+    {
+      "wait": 3
+    },
+    {
+      "shot": "chrome-wiki-1-window"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\start-snip.ps1' -Arguments \"-App '{app_dir}\\SnippingToolPro9000.exe'\""
+    },
+    {
+      "wait": 3
+    },
+    {
+      "click": "(560, 420)"
+    },
+    {
+      "name": "Chrome, Wikipedia article: no repeated text, reaches the end of the page",
+      "guest": "& '{files}\\check-snip.ps1' -RealPage -ExpectText 'last edited' -CopyTo '{work}\\chrome-wiki.png'",
+      "expect": "RESULT PASS"
+    },
+    {
+      "shot": "chrome-wiki-2-editor"
+    },
+    {
+      "name": "scroll trace",
+      "guest": "Get-Content '{work}\\scroll-trace.log' | Select-String 'recover|end'",
+      "expect": "end"
+    }
+  ]
+}

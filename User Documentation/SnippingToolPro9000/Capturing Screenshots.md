@@ -32,6 +32,7 @@ After you click, the app scrolls the window back to the top and then down to the
 - Panels beside the scrolling content that don't scroll, such as a fixed side menu, are repeated down the side of the snip. To avoid this, click the scrolling content itself; the outline shows what will be captured.
 - Only what is on screen can be captured: a part of the window that is under the taskbar or off the edge of the screen is left out. Move the window fully onto the screen first.
 - The window is left scrolled to the bottom.
+- Web browsers: click the page. The browser's tabs and address bar appear once, at the top. Links that pass under the pointer while the page scrolls can show the browser's link preview in the bottom corner of the snip.
 - Animated content (videos, moving adverts) can make the pieces fail to line up. Capture stops at that point.
 - Scrolling window is a snip mode only. It is not available for recordings, the text extractor or the color picker.
 

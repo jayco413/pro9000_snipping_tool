@@ -19,7 +19,7 @@ namespace SnippingToolPro9000.Services
         {
             SettingsStore = settingsStore;
             Configuration = configuration;
-            ScrollingCapturer = new ScrollingCapturer(ScreenCapturer, new ScrollInput(), ScrollTrace());
+            ScrollingCapturer = new ScrollingCapturer(ScreenCapturer, new ScrollInput(), ScrollTrace(), ScrollFrameFolder());
             Settings = settingsStore.Load();
         }
 
@@ -78,6 +78,13 @@ namespace SnippingToolPro9000.Services
             Settings = copy;
             SettingsStore.Save(copy);
             SettingsChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        /// <summary>With a scroll trace, the frames of every step are saved beside it, in "&lt;trace&gt;.frames".</summary>
+        private static string? ScrollFrameFolder()
+        {
+            var path = Environment.GetEnvironmentVariable(ScrollTraceVariable);
+            return string.IsNullOrWhiteSpace(path) ? null : path + ".frames";
         }
 
         private static Action<string>? ScrollTrace()
