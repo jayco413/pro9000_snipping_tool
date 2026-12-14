@@ -33,6 +33,7 @@ namespace SnippingToolPro9000.Views
             (CaptureMode.Window, "Window"),
             (CaptureMode.FullScreen, "Full screen"),
             (CaptureMode.Freeform, "Freeform"),
+            (CaptureMode.Scrolling, "Scrolling window"),
         };
 
         // The padded border Windows adds around a maximized window's resize frame (SM_CXPADDEDBORDER at 100%).

@@ -11,6 +11,14 @@ Written in C# with WPF on .NET 10.
 > Snipping Tool Pro 9000 is an independent open-source project. It is not affiliated with, endorsed by or
 > sponsored by Microsoft. Windows is a trademark of the Microsoft group of companies.
 
+## Screenshots
+
+![The editor with a snip marked up with the highlighter, pen and a rectangle](docs/screenshots/editor-markup.png)
+
+| Scrolling window snip: the overlay outlines the part that scrolls | The result: the whole document in one tall image |
+|---|---|
+| ![Capture overlay in scrolling-window mode over Notepad](docs/screenshots/capture-overlay.png) | ![The editor showing a scrolling capture of a whole document](docs/screenshots/scrolling-result.png) |
+
 ## Why
 
 A screenshot tool you can read, change and extend: every capture opens in a tab instead of replacing the last one,
@@ -18,7 +26,8 @@ text and colors are captures of their own, and everything runs locally with no a
 
 ## Features
 
-- **Snips**: rectangle, freeform, window and full screen, with optional 3/5/10-second delay.
+- **Snips**: rectangle, freeform, window, full screen and scrolling window (scrolls a window to the end and joins it
+  into one tall image), with optional 3/5/10-second delay.
 - **Markup**: pen, highlighter, eraser, shapes and emoji, ruler with snapping, crop, zoom, undo/redo.
 - **Tabs**: each capture opens in its own tab; drag tabs between windows; your session is kept.
 - **Screen recording** to MP4 with microphone and system audio, trim, and GIF export.
@@ -82,6 +91,7 @@ dotnet build Installer/SnippingToolPro9000.Installer.wixproj -c Release
 | `SnippingToolPro9000.Domain/` | Platform-independent models and services (settings, tabs, file naming, GIF planning). |
 | `SnippingToolPro9000.Platform/` | Windows services: screen capture, recording (ScreenRecorderLib), OCR, keyboard hook, storage. |
 | `Tests/SnippingToolPro9000.Domain.Tests/` | xUnit tests. |
+| `tools/vm-gui-test/` | Opt-in real-desktop test of scrolling capture on a Windows VM, and the README screenshots. |
 | `Installer/` | WiX 5 MSI project. |
 | `User Documentation/` | End-user guide. |
 

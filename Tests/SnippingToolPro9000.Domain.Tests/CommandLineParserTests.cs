@@ -51,6 +51,8 @@ namespace SnippingToolPro9000.Domain.Tests
         [InlineData("rect", CaptureMode.Rectangle)]
         [InlineData("Full", CaptureMode.FullScreen)]
         [InlineData("freeform", CaptureMode.Freeform)]
+        [InlineData("scrolling", CaptureMode.Scrolling)]
+        [InlineData("Scroll", CaptureMode.Scrolling)]
         public void TryParseMode_AcceptsAliases(string text, CaptureMode expected)
         {
             Assert.True(CommandLineParser.TryParseMode(text, out var mode));

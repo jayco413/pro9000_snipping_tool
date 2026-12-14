@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-14
+
+### Added
+
+- Scrolling window snips: click the part of a window that scrolls, and it is scrolled to the end and joined into one
+  tall image. Works in text editors and in web browsers (tested in Edge and Chrome); press Esc to stop early. Also
+  `--snip scrolling`.
+- README screenshots.
+
 ### Changed
 
 - The portable zip no longer includes debug symbols (`.pdb`) or `createdump.exe`.
@@ -32,5 +41,6 @@ First public, open-source release (MIT). Versions 0.1.0-0.2.2 were private build
   [Not Yet Included](User%20Documentation/SnippingToolPro9000/Not%20Yet%20Included.md).
 - The installer's publisher (Manufacturer) is now Slade Digital, LLC.
 
-[Unreleased]: https://github.com/jayco413/pro9000_snipping_tool/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/jayco413/pro9000_snipping_tool/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/jayco413/pro9000_snipping_tool/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/jayco413/pro9000_snipping_tool/releases/tag/v1.0.0

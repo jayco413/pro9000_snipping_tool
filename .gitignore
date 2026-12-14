@@ -15,3 +15,6 @@ TestResults/
 
 # Maintainer-only extra patterns for tools/Test-Portability.ps1
 .portability-patterns.local
+
+# Opt-in VM GUI test output
+vm-gui-test-output/

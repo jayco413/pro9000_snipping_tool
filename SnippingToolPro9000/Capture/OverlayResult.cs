@@ -21,5 +21,9 @@ namespace SnippingToolPro9000.Capture
         IReadOnlyList<PixelPoint>? FreeformPath,
         MonitorInfo Monitor,
         CapturedScreen Screen,
-        Color? PickedColor);
+        Color? PickedColor)
+    {
+        /// <summary>The window to scroll, in scrolling mode; null otherwise.</summary>
+        public ScrollTarget? ScrollTarget { get; init; }
+    }
 }
