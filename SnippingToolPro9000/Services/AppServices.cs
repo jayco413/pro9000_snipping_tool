@@ -2,6 +2,7 @@ using SnippingToolPro9000.Domain.Models;
 using SnippingToolPro9000.Domain.Services;
 using SnippingToolPro9000.Platform.Capture;
 using SnippingToolPro9000.Platform.Imaging;
+using SnippingToolPro9000.Platform.Input;
 using SnippingToolPro9000.Platform.Media;
 using SnippingToolPro9000.Platform.Ocr;
 using SnippingToolPro9000.Platform.Sharing;
@@ -18,8 +19,12 @@ namespace SnippingToolPro9000.Services
         {
             SettingsStore = settingsStore;
             Configuration = configuration;
+            ScrollingCapturer = new ScrollingCapturer(ScreenCapturer, new ScrollInput(), ScrollTrace());
             Settings = settingsStore.Load();
         }
+
+        /// <summary>Name of the environment variable that, when set to a file path, logs scrolling-capture steps there.</summary>
+        public const string ScrollTraceVariable = "SNIPPINGTOOLPRO9000_SCROLL_TRACE";
 
         public event EventHandler? SettingsChanged;
 
@@ -36,6 +41,10 @@ namespace SnippingToolPro9000.Services
         public MonitorEnumerator Monitors { get; } = new();
 
         public WindowEnumerator Windows { get; } = new();
+
+        public ScrollTargetLocator ScrollTargets { get; } = new();
+
+        public ScrollingCapturer ScrollingCapturer { get; }
 
         public CursorReader Cursor { get; } = new();
 
@@ -69,6 +78,30 @@ namespace SnippingToolPro9000.Services
             Settings = copy;
             SettingsStore.Save(copy);
             SettingsChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        private static Action<string>? ScrollTrace()
+        {
+            var path = Environment.GetEnvironmentVariable(ScrollTraceVariable);
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                return null;
+            }
+
+            return line =>
+            {
+                try
+                {
+                    File.AppendAllText(path, $"{DateTime.Now:HH:mm:ss.fff} {line}{Environment.NewLine}");
+                }
+                catch (IOException)
+                {
+                    // Diagnostics only: never let a trace file break a capture.
+                }
+                catch (UnauthorizedAccessException)
+                {
+                }
+            };
         }
     }
 }

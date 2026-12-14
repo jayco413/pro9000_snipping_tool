@@ -33,6 +33,14 @@ namespace SnippingToolPro9000.Domain.Tests
         }
 
         [Fact]
+        public void ScrollingMode_RoundTrips()
+        {
+            var json = SettingsSerializer.Serialize(new AppSettings { LastCaptureMode = CaptureMode.Scrolling });
+
+            Assert.Equal(CaptureMode.Scrolling, SettingsSerializer.Deserialize(json).LastCaptureMode);
+        }
+
+        [Fact]
         public void OlderFileWithoutNewSettings_KeepsDefaultsForThem()
         {
             var settings = SettingsSerializer.Deserialize("{\"AddBorder\": true}");

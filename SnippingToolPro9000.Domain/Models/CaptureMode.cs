@@ -9,5 +9,8 @@ namespace SnippingToolPro9000.Domain.Models
         Window,
         FullScreen,
         Freeform,
+
+        /// <summary>Click inside a window; it is scrolled top to bottom and stitched into one tall image.</summary>
+        Scrolling,
     }
 }

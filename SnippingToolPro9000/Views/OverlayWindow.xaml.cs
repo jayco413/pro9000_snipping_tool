@@ -92,12 +92,14 @@ namespace SnippingToolPro9000.Views
             RectangleButton.IsChecked = action is OverlayAction.Snip or OverlayAction.Record && mode == CaptureMode.Rectangle;
             FreeformButton.IsChecked = action == OverlayAction.Snip && mode == CaptureMode.Freeform;
             WindowButton.IsChecked = action == OverlayAction.Snip && mode == CaptureMode.Window;
+            ScrollingButton.IsChecked = action == OverlayAction.Snip && mode == CaptureMode.Scrolling;
             FullScreenButton.IsChecked = action is OverlayAction.Snip or OverlayAction.Record && mode == CaptureMode.FullScreen;
             TextExtractorButton.IsChecked = action == OverlayAction.TextExtractor;
             ColorPickerButton.IsChecked = action == OverlayAction.ColorPicker;
             var snipOnly = recording ? Visibility.Collapsed : Visibility.Visible;
             FreeformButton.Visibility = snipOnly;
             WindowButton.Visibility = snipOnly;
+            ScrollingButton.Visibility = snipOnly;
             TextExtractorButton.Visibility = snipOnly;
             ColorPickerButton.Visibility = snipOnly;
             ToolSeparator.Visibility = snipOnly;
@@ -243,6 +245,14 @@ namespace SnippingToolPro9000.Views
                 case CaptureMode.FullScreen:
                     Complete(CaptureMode.FullScreen, Monitor.Bounds, null);
                     return;
+                case CaptureMode.Scrolling:
+                    if (FindScrollTarget(p) is { } target)
+                    {
+                        _session.Complete(new OverlayResult(_session.Action, CaptureMode.Scrolling, target.Bounds, null, Monitor, _session.Screen, null) { ScrollTarget = target });
+                        return;
+                    }
+
+                    break;
             }
 
             RefreshState();
@@ -256,16 +266,18 @@ namespace SnippingToolPro9000.Views
                 return;
             }
 
-            if (EffectiveMode == CaptureMode.Window)
+            if (EffectiveMode is CaptureMode.Window or CaptureMode.Scrolling)
             {
-                var window = WindowHitTester.FindAt(_session.Windows, ToPixelPoint(p));
-                if (window == null)
+                var bounds = EffectiveMode == CaptureMode.Scrolling
+                    ? FindScrollTarget(p)?.Bounds
+                    : WindowHitTester.FindAt(_session.Windows, ToPixelPoint(p))?.Bounds;
+                if (bounds is not { } target)
                 {
                     Dim.Data = new RectangleGeometry(FullRect);
                     return;
                 }
 
-                var rect = ToDips(window.Bounds);
+                var rect = ToDips(target);
                 Canvas.SetLeft(HoverRect, rect.X);
                 Canvas.SetTop(HoverRect, rect.Y);
                 HoverRect.Width = rect.Width;
@@ -356,7 +368,7 @@ namespace SnippingToolPro9000.Views
             else if (_session.Action != OverlayAction.Record && Keyboard.Modifiers == ModifierKeys.Shift && e.Key is Key.Left or Key.Right)
             {
                 // Shift+arrow cycles snip modes.
-                var modes = new[] { CaptureMode.Rectangle, CaptureMode.Freeform, CaptureMode.Window, CaptureMode.FullScreen };
+                var modes = new[] { CaptureMode.Rectangle, CaptureMode.Freeform, CaptureMode.Window, CaptureMode.FullScreen, CaptureMode.Scrolling };
                 var index = Array.IndexOf(modes, _session.Mode);
                 index = (index + (e.Key == Key.Right ? 1 : modes.Length - 1)) % modes.Length;
                 _session.SetMode(modes[index]);
@@ -389,6 +401,23 @@ namespace SnippingToolPro9000.Views
         private void OnWindow(object sender, RoutedEventArgs e) => _session.SetMode(CaptureMode.Window);
 
         private void OnFullScreen(object sender, RoutedEventArgs e) => _session.SetMode(CaptureMode.FullScreen);
+
+        private void OnScrolling(object sender, RoutedEventArgs e) => _session.SetMode(CaptureMode.Scrolling);
+
+        /// <summary>The scrolling area of the window under <paramref name="p"/>, kept to what is on screen.</summary>
+        private ScrollTarget? FindScrollTarget(Point p)
+        {
+            var point = ToPixelPoint(p);
+            var window = WindowHitTester.FindAt(_session.Windows, point);
+            if (window == null)
+            {
+                return null;
+            }
+
+            var target = App.Services.ScrollTargets.Find(window, point);
+            var visible = target.Bounds.Intersect(_session.Screen.Bounds);
+            return visible.IsEmpty || !visible.Contains(point) ? null : target with { Bounds = visible };
+        }
 
         private void OnTextExtractor(object sender, RoutedEventArgs e) => _session.SetAction(OverlayAction.TextExtractor);
 

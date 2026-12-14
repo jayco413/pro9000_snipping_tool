@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Scrolling window snips: click the part of a window that scrolls, and it is scrolled to the end and joined into one
+  tall image. Also `--snip scrolling`.
+
 ### Changed
 
 - The portable zip no longer includes debug symbols (`.pdb`) or `createdump.exe`.

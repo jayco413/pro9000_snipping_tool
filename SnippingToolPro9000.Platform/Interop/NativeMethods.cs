@@ -34,6 +34,13 @@ namespace SnippingToolPro9000.Platform.Interop
         public const uint InputKeyboard = 1;
         public const uint WmQuit = 0x0012;
         public const uint KeyeventfKeyUp = 0x0002;
+        public const uint InputMouse = 0;
+        public const uint MouseeventfWheel = 0x0800;
+        public const int WheelDelta = 120;
+        public const int VkEscape = 0x1B;
+        public const uint CwpSkipInvisible = 0x0001;
+        public const uint CwpSkipDisabled = 0x0002;
+        public const uint CwpSkipTransparent = 0x0004;
 
         // An unassigned virtual-key code: pressing it does nothing, but it makes the shell see that the Windows key was
         // part of a combination, so releasing it doesn't open Start.
@@ -100,6 +107,32 @@ namespace SnippingToolPro9000.Platform.Interop
             public IntPtr ExtraInfo;
         }
 
+        /// <summary>INPUT for mouse events; MOUSEINPUT is the union's largest member, so this is the full 40-byte INPUT.</summary>
+        [StructLayout(LayoutKind.Explicit, Size = 40)]
+        public struct MouseInput
+        {
+            [FieldOffset(0)]
+            public uint Type;
+
+            [FieldOffset(8)]
+            public int Dx;
+
+            [FieldOffset(12)]
+            public int Dy;
+
+            [FieldOffset(16)]
+            public int MouseData;
+
+            [FieldOffset(20)]
+            public uint Flags;
+
+            [FieldOffset(24)]
+            public uint Time;
+
+            [FieldOffset(32)]
+            public IntPtr ExtraInfo;
+        }
+
         [StructLayout(LayoutKind.Sequential)]
         public struct Msg
         {
@@ -132,6 +165,20 @@ namespace SnippingToolPro9000.Platform.Interop
 
         [DllImport("user32.dll", SetLastError = true)]
         public static extern uint SendInput(uint count, KeyboardInput[] inputs, int size);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        public static extern uint SendInput(uint count, MouseInput[] inputs, int size);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool SetCursorPos(int x, int y);
+
+        [DllImport("user32.dll")]
+        public static extern IntPtr ChildWindowFromPointEx(IntPtr parent, Point point, uint flags);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool ScreenToClient(IntPtr hwnd, ref Point point);
 
         [DllImport("user32.dll")]
         public static extern IntPtr GetForegroundWindow();
@@ -257,6 +304,11 @@ namespace SnippingToolPro9000.Platform.Interop
 
         [DllImport("user32.dll")]
         public static extern short GetAsyncKeyState(int vk);
+
+        public const uint MonitorDefaultToNearest = 2;
+
+        [DllImport("user32.dll")]
+        public static extern IntPtr MonitorFromPoint(Point point, uint flags);
 
         [DllImport("user32.dll")]
         public static extern IntPtr WindowFromPoint(Point point);
