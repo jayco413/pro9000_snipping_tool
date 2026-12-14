@@ -96,7 +96,34 @@ The first runs found four bugs, now fixed:
    Notepad did not speed up quick wheel bursts, so a mid-content overshoot did not happen there; the recovery path is
    unchanged and still covers it.
 
-Diagnostics: set `SNIPPINGTOOLPRO9000_SCROLL_TRACE` to a file path to log every step.
+### Browser check (`tools/vm-gui-test/browsers.json`, Edge and Chrome)
+
+Edge and Chrome in normal windows; a test page with a fixed header, footer and side menu and pictures, and a real
+Wikipedia article: 12/12 pass. The first browser runs stopped after one or two steps. Frames saved by the trace showed
+why, and `ScrollOffsetFinder` was reworked:
+
+1. **A flicker in the browser's tab strip** (one changed row) made every column count as changed, which pulled the
+   static side menu into the comparison, and ended the fixed header at row 0. Columns now count as changed only if
+   they change in at least 5% of rows (`MinChangedColumnShare`), and for each offset the header, band and footer are
+   chosen together to explain the most rows (a dynamic programme over prefix sums), so a stray row no longer matters.
+2. **Fractional scrolling.** Chromium scrolls by fractions of a pixel (here 204.5 px) and draws some elements a pixel
+   higher than others, so only about half the rows match at any single offset. A row that matches one pixel either
+   side now counts (exact matches score double, so the right offset still wins); `MinMatchRatio` is 0.75 of rows
+   matching exactly or within one pixel.
+3. Two regressions the VM runs caught while getting there. Preferring the band on ties stitched a footer's plain
+   background rows in at every step; counting plain rows as fixed (the first fix for that) let a 34-row band win in
+   Notepad, where a ten-line jump leaves only the tens digit to compare and a third of its rows are blank. Final rules:
+   only non-blank rows count for the header and footer, ties go to the header and footer, and the band must be at least
+   a quarter of the frame (`MinBandShare`).
+
+Tests: `ARowThatRedrawsInTheHeader_DoesNotStopTheHeaderBeingFixed`, `AFractionalScroll_StillLinesUp`,
+`PlainRowsOfAFixedFooter_StayInTheFooter`, and `RecordedScrollFramesTests` on two frame pairs recorded in the VM
+(Notepad's ten-line jump; Chrome with toolbar, page header and footer), stored gzip-compressed in
+`Tests/.../TestData/ScrollFrames`. The recorded pairs fail on both the original finder and the regressed one. Test-setup lessons: a killed
+browser offers to restore its pages over the content (use a fresh profile and close it politely), and Windows
+PowerShell's progress bar makes large downloads crawl.
+
+Diagnostics: set `SNIPPINGTOOLPRO9000_SCROLL_TRACE` to a file path to log every step; the two frames of every step are saved in `<trace>.frames`.
 
 ## Known limitations (documented for users)
 
@@ -114,3 +141,5 @@ Diagnostics: set `SNIPPINGTOOLPRO9000_SCROLL_TRACE` to a file path to log every 
 - Rows of text that differ in a few characters line up by chance when only a sliver overlaps: require a real overlap.
 - `GetAsyncKeyState` polling misses short key presses; use a low-level hook for "was it pressed".
 - Inside a Hyper-V guest, `SendInput` needs a console (VMConnect) attached.
+- Exact row matching breaks on browsers: they redraw bits of their own UI and scroll by fractions of a pixel.
+- Save the failing frames: guessing from screenshots got nowhere; the pixels showed the cause in minutes.

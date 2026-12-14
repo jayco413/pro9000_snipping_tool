@@ -47,6 +47,9 @@ namespace SnippingToolPro9000.Domain.Tests
         /// <summary>Overrides how page pixels are drawn (x, page row).</summary>
         public Func<int, int, uint>? Pixel { get; init; }
 
+        /// <summary>The footer's first rows are one plain colour, like the background of a fixed bar.</summary>
+        public int PlainFooterRows { get; init; }
+
         /// <summary>Changes the page's pixels, to make captures of unrelated content.</summary>
         public int Seed { get; init; }
 
@@ -68,7 +71,7 @@ namespace SnippingToolPro9000.Domain.Tests
                     }
                     else if (y >= Header + Band)
                     {
-                        pixel = Noise(x, y, 2002);
+                        pixel = y < Header + Band + PlainFooterRows ? 0xFF333333u : Noise(x, y, 2002);
                     }
                     else if (Scrollbar && x >= Width - ScrollbarWidth)
                     {

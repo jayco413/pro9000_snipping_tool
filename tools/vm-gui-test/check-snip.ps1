@@ -3,7 +3,11 @@
 #
 #   check-snip.ps1 -Lines 400 [-Timeout 180] [-Header 'Fixed page header'] [-Partial]
 #   -Partial: the capture was stopped early (Esc); pass when lines 1..n are present without gaps, n < Lines.
-param([int]$Lines = 400, [int]$Timeout = 180, [string]$Header = '', [switch]$Partial, [string]$CopyTo = '', [string]$ImagePath = '', [switch]$ShowText)
+#   -Footer 'text': a fixed footer that must appear exactly once.
+#   -RealPage -ExpectText 'text': any page (no numbered lines): pass when no line of text (40+ characters) appears
+#     twice, which a stitching error would cause, and the text near the end of the page is there.
+param([int]$Lines = 400, [int]$Timeout = 180, [string]$Header = '', [switch]$Partial, [string]$CopyTo = '', [string]$ImagePath = '', [switch]$ShowText,
+    [string]$Footer = '', [switch]$RealPage, [string]$ExpectText = '')
 $ErrorActionPreference = 'Stop'
 $folder = Join-Path ([Environment]::GetFolderPath('MyPictures')) 'Screenshots'
 $deadline = (Get-Date).AddSeconds($Timeout)
@@ -30,6 +34,8 @@ $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
 $image = [System.Drawing.Image]::FromFile($file.FullName)
 $size = "$($image.Width)x$($image.Height)"
 $entries = New-Object System.Collections.Generic.List[object]
+$texts = New-Object System.Collections.Generic.List[object]
+$footers = 0
 $headers = 0
 $sliceHeight = 500; $overlap = 60; $scale = 2  # OCR reads small monospace text far better enlarged
 $tmp = Join-Path $env:TEMP "ocr-slice.png"
@@ -56,7 +62,7 @@ for ($top = 0; $top -lt $image.Height; $top += $sliceHeight - $overlap) {
         $text = ($row.W | Sort-Object X | ForEach-Object T) -join ' '
         if ($ShowText) { Write-Host $text }
         $y = $top + $row.Y / $scale
-        if ($Header -and $text -like "*$Header*") { $headers += if ($y -lt 100) { 1 } else { 100 } }
+        $texts.Add([pscustomobject]@{ Y = $y; T = $text })
         if ($text -notmatch '(?i)line|scrolling capture') { continue }
         $number = $null
         $m = [regex]::Match($text, '(?i)line\s*([0-9OoIl|]{3})\b')
@@ -66,6 +72,26 @@ for ($top = 0; $top -lt $image.Height; $top += $sliceHeight - $overlap) {
     if ($top + $h -ge $image.Height) { break }
 }
 $image.Dispose()
+
+# Slices overlap, so the same text can be read twice: keep one reading per position.
+$readLines = New-Object System.Collections.Generic.List[object]
+foreach ($t in ($texts | Sort-Object Y)) {
+    if (-not ($readLines | Where-Object { [Math]::Abs($_.Y - $t.Y) -lt 8 -and $_.T -eq $t.T })) { $readLines.Add($t) }
+}
+if ($Header) { $headers = @($readLines | Where-Object { $_.T -like "*$Header*" } | Group-Object { [Math]::Round($_.Y / 20) }).Count }
+if ($Footer) { $footers = @($readLines | Where-Object { $_.T -like "*$Footer*" } | Group-Object { [Math]::Round($_.Y / 20) }).Count }
+
+if ($RealPage) {
+    $norm = $readLines | Where-Object { $_.T.Length -ge 40 } | ForEach-Object { ($_.T -replace '\s+', ' ').Trim().ToLowerInvariant() }
+    $dupes = @($norm | Group-Object | Where-Object Count -gt 1)
+    $hasEnd = -not $ExpectText -or [bool]($readLines | Where-Object { $_.T -like "*$ExpectText*" })
+    $ok = $dupes.Count -eq 0 -and $hasEnd -and $readLines.Count -gt 10
+    $detail = "size=$size text-lines=$($readLines.Count) repeated=$($dupes.Count) end-text=$hasEnd"
+    if ($dupes.Count) { $detail += ' e.g. "' + $dupes[0].Name.Substring(0, [Math]::Min(60, $dupes[0].Name.Length)) + '"' }
+    if ($ok) { "RESULT PASS $detail" } else { "RESULT FAIL $detail" }
+    if (-not $ImagePath) { Remove-Item $file.FullName }
+    return
+}
 
 # Slices overlap, so the same row can be read twice: merge rows less than half a line apart, keeping a readable number.
 $merged = New-Object System.Collections.Generic.List[object]
@@ -89,8 +115,10 @@ if ($null -ne $expected) { $last = $expected - 1 }
 $ok = $errors.Count -eq 0 -and $first -eq 1 -and $merged.Count -gt 1 -and $unread -le [Math]::Max(2, $merged.Count * 0.05)
 if ($Partial) { $ok = $ok -and $last -lt $Lines -and $last -gt 1 } else { $ok = $ok -and $last -eq $Lines -and $merged.Count -eq $Lines }
 if ($Header) { $ok = $ok -and $headers -eq 1 }
+if ($Footer) { $ok = $ok -and $footers -eq 1 }
 $detail = "size=$size rows=$($merged.Count) first=$first last=$last unread=$unread"
 if ($errors.Count) { $detail += " order-errors=$($errors.Count): " + (($errors | Select-Object -First 5) -join '; ') }
 if ($Header) { $detail += " header-count=$headers" }
+if ($Footer) { $detail += " footer-count=$footers" }
 if ($ok) { "RESULT PASS $detail" } else { "RESULT FAIL $detail" }
 if (-not $ImagePath) { Remove-Item $file.FullName }

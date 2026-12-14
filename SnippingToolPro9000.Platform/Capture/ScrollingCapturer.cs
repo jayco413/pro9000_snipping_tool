@@ -33,10 +33,14 @@ namespace SnippingToolPro9000.Platform.Capture
         private readonly ScreenCapturer _screen;
         private readonly ScrollInput _input;
         private readonly Action<string>? _trace;
+        private readonly string? _frameFolder;
+        private int _dumps;
 
         /// <param name="trace">Optional diagnostics: receives one line per step (for tests and troubleshooting).</param>
-        public ScrollingCapturer(ScreenCapturer screen, ScrollInput input, Action<string>? trace = null)
+        /// <param name="frameFolder">Optional diagnostics: where to save the two frames of every step.</param>
+        public ScrollingCapturer(ScreenCapturer screen, ScrollInput input, Action<string>? trace = null, string? frameFolder = null)
         {
+            _frameFolder = frameFolder;
             _screen = screen;
             _input = input;
             _trace = trace;
@@ -69,6 +73,7 @@ namespace SnippingToolPro9000.Platform.Capture
                 var next = await CaptureAfterScrollAsync(region, frame);
                 var match = await Task.Run(() => stitcher.Add(next));
                 _trace?.Invoke($"step {step} notches={notches} {match.Kind} offset={match.Offset} band={match.Top}-{match.Bottom}");
+                DumpFrames(frame, next);
                 if (match.Kind == ScrollMatchKind.Scrolled)
                 {
                     frame = next;
@@ -176,6 +181,33 @@ namespace SnippingToolPro9000.Platform.Capture
             var pixels = new byte[stride * image.PixelHeight];
             image.CopyPixels(pixels, stride, 0);
             return new PixelFrame(image.PixelWidth, image.PixelHeight, pixels);
+        }
+
+        private void DumpFrames(PixelFrame older, PixelFrame newer)
+        {
+            if (_frameFolder == null)
+            {
+                return;
+            }
+
+            try
+            {
+                Directory.CreateDirectory(_frameFolder);
+                _dumps++;
+                foreach (var (frame, name) in new[] { (older, "a"), (newer, "b") })
+                {
+                    var encoder = new PngBitmapEncoder();
+                    encoder.Frames.Add(BitmapFrame.Create(ToBitmap(frame)));
+                    using var file = File.Create(Path.Combine(_frameFolder, $"{DateTime.Now:HHmmss}-{_dumps:D2}-{name}.png"));
+                    encoder.Save(file);
+                }
+
+                _trace?.Invoke($"frames saved: {_dumps:D2}");
+            }
+            catch (IOException)
+            {
+                // Diagnostics only.
+            }
         }
 
         private static BitmapSource ToBitmap(PixelFrame frame)

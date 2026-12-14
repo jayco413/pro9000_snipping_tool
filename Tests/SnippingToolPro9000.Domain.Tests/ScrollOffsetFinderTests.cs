@@ -25,8 +25,57 @@ namespace SnippingToolPro9000.Domain.Tests
 
             Assert.Equal(ScrollMatchKind.Scrolled, match.Kind);
             Assert.Equal(offset, match.Offset);
+            // A content row at the edge that fits neither split may go either way; that does not change the stitch.
+            Assert.InRange(match.Top, 20, 21);
+            Assert.InRange(match.Bottom, 169, 170);
+        }
+
+        [Fact]
+        public void ARowThatRedrawsInTheHeader_DoesNotStopTheHeaderBeingFixed()
+        {
+            // Like a browser tab that redraws while the page scrolls: one header row differs between the frames.
+            var frames = new ScrollFrames(80, 1200, 20, 200, 10) { Sidebar = true };
+            var newer = Redraw(frames.At(390), 0);
+
+            var match = ScrollOffsetFinder.Find(frames.At(300), newer);
+
+            Assert.Equal(ScrollMatchKind.Scrolled, match.Kind);
+            Assert.Equal(90, match.Offset);
             Assert.Equal(20, match.Top);
-            Assert.Equal(170, match.Bottom);
+        }
+
+        [Fact]
+        public void PlainRowsOfAFixedFooter_StayInTheFooter()
+        {
+            // A solid bar looks the same at any offset; it must not be taken for scrolling content.
+            var frames = new ScrollFrames(60, 600, 20, 150, 16) { PlainFooterRows = 12 };
+
+            var match = ScrollOffsetFinder.Find(frames.At(50), frames.At(110));
+
+            Assert.Equal(ScrollMatchKind.Scrolled, match.Kind);
+            Assert.InRange(match.Bottom, 169, 170);
+        }
+
+        [Fact]
+        public void AFractionalScroll_StillLinesUp()
+        {
+            // A browser scrolled 90.5 rows: it drew some elements at 90 and others at 91, in blocks of rows.
+            var frames = new ScrollFrames(60, 1200, 20, 200, 10);
+            var at90 = frames.At(390);
+            var at91 = frames.At(391);
+            var pixels = (byte[])at90.Pixels.Clone();
+            for (var y = 20; y < 220; y++)
+            {
+                if ((y / 12) % 2 == 1)
+                {
+                    Buffer.BlockCopy(at91.Pixels, y * at91.Stride, pixels, y * at91.Stride, at91.Stride);
+                }
+            }
+
+            var match = ScrollOffsetFinder.Find(frames.At(300), new PixelFrame(60, at90.Height, pixels));
+
+            Assert.Equal(ScrollMatchKind.Scrolled, match.Kind);
+            Assert.InRange(match.Offset, 90, 91);
         }
 
         [Fact]
@@ -44,7 +93,8 @@ namespace SnippingToolPro9000.Domain.Tests
         public void TheSmallestTrustedOverlap_StillMatches()
         {
             var frames = new ScrollFrames(60, 600, 20, 150, 10);
-            var offset = 150 - Math.Max(ScrollOffsetFinder.MinOverlapRows, (int)Math.Ceiling(150 * ScrollOffsetFinder.MinOverlapShare));
+            // Two rows inside the limit: where the band ends is only certain to a row (see above).
+            var offset = 150 - 2 - Math.Max(ScrollOffsetFinder.MinOverlapRows, (int)Math.Ceiling(150 * ScrollOffsetFinder.MinOverlapShare));
 
             var match = ScrollOffsetFinder.Find(frames.At(50), frames.At(50 + offset));
 
@@ -104,6 +154,17 @@ namespace SnippingToolPro9000.Domain.Tests
             var large = new ScrollFrames(61, 600, 20, 150, 10).At(0);
 
             Assert.Throws<ArgumentException>(() => ScrollOffsetFinder.Find(small, large));
+        }
+
+        private static PixelFrame Redraw(PixelFrame frame, int row)
+        {
+            var pixels = (byte[])frame.Pixels.Clone();
+            for (var i = row * frame.Stride; i < (row + 1) * frame.Stride; i += 4)
+            {
+                pixels[i] ^= 0x5A;
+            }
+
+            return new PixelFrame(frame.Width, frame.Height, pixels);
         }
     }
 }

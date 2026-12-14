@@ -7,15 +7,27 @@ namespace SnippingToolPro9000.Domain.Services
     /// Works out how far a window's content scrolled between two captures of the same area.
     /// </summary>
     /// <remarks>
-    /// Rows are compared by hash, over the span of columns that changed between the two frames, so a static side panel
-    /// does not spoil the match, and without a scrollbar at the right edge, whose thumb moves differently from the
-    /// content. Unchanged rows at the top and bottom are treated as a fixed header and footer (title bar, toolbars,
-    /// status bar) that is not part of the scrolling content.
+    /// Rows are compared by hash, over the span of columns that changed in a fair number of rows, so a static side panel
+    /// does not spoil the match (nor does a flicker in one row of a toolbar widen the span to it), and without a
+    /// scrollbar at the right edge, whose thumb moves differently from the content. For each candidate offset the frame
+    /// is split into a fixed header, the scrolling band and a fixed footer where that explains the most rows: header
+    /// and footer rows look the same in both frames, band rows match the older frame shifted by the offset. A few
+    /// rows that fit neither (a tab that redraws, an animated icon, elements a browser rounds to a different pixel
+    /// after a fractional scroll) do not break the match.
     /// </remarks>
     public static class ScrollOffsetFinder
     {
-        /// <summary>Share of the overlapping, non-blank rows that must line up for an offset to be accepted.</summary>
-        public const double MinMatchRatio = 0.85;
+        /// <summary>
+        /// Share of the overlapping, non-blank rows that must line up (exactly, or one pixel either side) for an offset
+        /// to be accepted.
+        /// </summary>
+        public const double MinMatchRatio = 0.75;
+
+        /// <summary>Smallest share of the frame the scrolling band can be: the target is the part that scrolls.</summary>
+        public const double MinBandShare = 0.25;
+
+        /// <summary>Share of the rows in which a column must change to count as content rather than a stray redraw.</summary>
+        public const double MinChangedColumnShare = 0.05;
 
         /// <summary>
         /// Widest separate strip of changed columns at the right edge that is treated as a scrollbar. A classic
@@ -57,59 +69,102 @@ namespace SnippingToolPro9000.Domain.Services
             }
 
             var (olderHashes, olderUniform) = RowSignatures(older, left, right);
-            var (newerHashes, _) = RowSignatures(newer, left, right);
-            var top = 0;
-            while (top < older.Height && olderHashes[top] == newerHashes[top])
+            var (newerHashes, newerUniform) = RowSignatures(newer, left, right);
+            var height = older.Height;
+
+            // Rows that look the same in place, and say something (not blank): what a fixed header or footer explains.
+            // Blank rows would fit anywhere; counting them lets a split with a sliver of band win where content is
+            // compared on a few columns (text that differs only in a digit).
+            var fixedRows = new int[height + 1];
+            var anyMoved = false;
+            for (var r = 0; r < height; r++)
             {
-                top++;
+                var same = olderHashes[r] == newerHashes[r];
+                anyMoved |= !same;
+                fixedRows[r + 1] = fixedRows[r] + (same && !newerUniform[r] ? 1 : 0);
             }
 
-            var bottom = older.Height;
-            while (bottom > top && olderHashes[bottom - 1] == newerHashes[bottom - 1])
+            if (!anyMoved)
             {
-                bottom--;
+                return ScrollMatch.Unchanged;
             }
 
-            var bestOffset = 0;
-            var bestMatches = 0;
-            var minOverlap = Math.Max(MinOverlapRows, (int)Math.Ceiling((bottom - top) * MinOverlapShare));
-            for (var offset = 1; offset <= bottom - top - minOverlap; offset++)
+            var best = ScrollMatch.NoMatch;
+            var bestScore = -1;
+
+            // Scores are doubled so that an exact match (2) outranks a row one pixel off (1), and a fixed row counts 2.
+            var matched = new int[height + 1];
+            var hitRows = new int[height + 1];
+            var informative = new int[height + 1];
+            for (var offset = 1; height - offset >= MinOverlapRows; offset++)
             {
-                var informative = 0;
-                var matches = 0;
-                for (var row = top; row + offset < bottom; row++)
+                // Row r of the newer frame against row r + offset of the older one. Blank rows match at every offset,
+                // so they say nothing about this one. After a fractional scroll a browser draws some elements a pixel
+                // higher than others, so a row that matches one pixel either side still counts, for less.
+                var rows = height - offset;
+                for (var r = 0; r < rows; r++)
                 {
-                    // Blank rows (page margins, empty lines) match at every offset, so they say nothing about this one.
-                    if (olderUniform[row + offset])
+                    var counts = !olderUniform[r + offset];
+                    var exact = counts && newerHashes[r] == olderHashes[r + offset];
+                    var near = counts && !exact
+                        && ((r + offset - 1 >= 0 && newerHashes[r] == olderHashes[r + offset - 1])
+                            || (r + offset + 1 < height && newerHashes[r] == olderHashes[r + offset + 1]));
+                    informative[r + 1] = informative[r] + (counts ? 1 : 0);
+                    hitRows[r + 1] = hitRows[r] + (exact || near ? 1 : 0);
+                    matched[r + 1] = matched[r] + (exact ? 2 : near ? 1 : 0);
+                }
+
+                // Header [0, top), band [top, bottom), footer [bottom, height); the band's rows [top, bottom - offset)
+                // overlap the older frame and its last `offset` rows are new. Score:
+                //   2 fixedRows[top] + (matched[bottom - offset] - matched[top]) + 2 (fixedRows[height] - fixedRows[bottom]).
+                // For each bottom, take the best top so far. On a tie (blank rows) the larger header and footer win, so the plain
+                // rows of a fixed bar stay with it rather than being stitched in at every step.
+                var bestTopValue = int.MinValue;
+                var top = 0;
+                var scoreForOffset = -1;
+                int bandTop = 0, bandBottom = 0;
+                for (var bottom = offset + MinOverlapRows; bottom <= height; bottom++)
+                {
+                    var candidate = bottom - offset - MinOverlapRows;
+                    var value = (2 * fixedRows[candidate]) - matched[candidate];
+                    if (value >= bestTopValue)
                     {
-                        continue;
+                        bestTopValue = value;
+                        top = candidate;
                     }
 
-                    informative++;
-                    if (olderHashes[row + offset] == newerHashes[row])
+                    var score = bestTopValue + matched[bottom - offset] + (2 * (fixedRows[height] - fixedRows[bottom]));
+                    if (score > scoreForOffset)
                     {
-                        matches++;
+                        scoreForOffset = score;
+                        bandTop = top;
+                        bandBottom = bottom;
                     }
                 }
 
-                if (matches == 0 || matches < informative * MinMatchRatio)
+                var overlap = bandBottom - offset - bandTop;
+                var hits = hitRows[bandBottom - offset] - hitRows[bandTop];
+                var possible = informative[bandBottom - offset] - informative[bandTop];
+                var minOverlap = Math.Max(MinOverlapRows, (int)Math.Ceiling((bandBottom - bandTop) * MinOverlapShare));
+                if (overlap < minOverlap || bandBottom - bandTop < height * MinBandShare || hits == 0 || hits < possible * MinMatchRatio)
                 {
                     continue;
                 }
 
-                if (matches > bestMatches)
+                if (scoreForOffset > bestScore)
                 {
-                    bestMatches = matches;
-                    bestOffset = offset;
+                    bestScore = scoreForOffset;
+                    best = new ScrollMatch(ScrollMatchKind.Scrolled, offset, bandTop, bandBottom);
                 }
             }
 
-            return bestOffset == 0 ? ScrollMatch.NoMatch : new ScrollMatch(ScrollMatchKind.Scrolled, bestOffset, top, bottom);
+            return best;
         }
 
         /// <summary>
-        /// The columns to compare: from the first column in which any pixel differs to the last, less a narrow strip of
-        /// changed columns at the right edge, which is a scrollbar. Empty when the frames are identical.
+        /// The columns to compare: from the first column that changed in at least <see cref="MinChangedColumnShare"/> of
+        /// the rows to the last, less a narrow strip of changed columns at the right edge, which is a scrollbar. Empty when
+        /// nothing changed that much.
         /// </summary>
         /// <remarks>
         /// Columns inside the span that never change (text that starts the same way on every line) are kept: leaving
@@ -117,7 +172,7 @@ namespace SnippingToolPro9000.Domain.Services
         /// </remarks>
         private static (int Left, int Right) ComparedColumns(PixelFrame older, PixelFrame newer)
         {
-            var changed = new bool[older.Width];
+            var changedRows = new int[older.Width];
             for (var y = 0; y < older.Height; y++)
             {
                 var a = older.Row(y);
@@ -131,10 +186,12 @@ namespace SnippingToolPro9000.Domain.Services
                 var pb = MemoryMarshal.Cast<byte, uint>(b);
                 for (var x = 0; x < pa.Length; x++)
                 {
-                    changed[x] |= pa[x] != pb[x];
+                    changedRows[x] += pa[x] != pb[x] ? 1 : 0;
                 }
             }
 
+            var threshold = Math.Max(2, (int)Math.Ceiling(older.Height * MinChangedColumnShare));
+            var changed = changedRows.Select(n => n >= threshold).ToArray();
             var runs = new List<(int Start, int End)>();
             var runStart = -1;
             for (var x = 0; x <= changed.Length; x++)
@@ -155,13 +212,16 @@ namespace SnippingToolPro9000.Domain.Services
                 return (0, 0);
             }
 
-            var right = runs[^1].End;
-            if (runs.Count > 1 && runs[^1].End - runs[^1].Start <= MaxScrollbarWidth)
+            // A narrow strip at the right edge is a scrollbar, also when it is all that changed: Windows 11's thin
+            // scrollbars animate after scrolling, and at the end of the content that is the only change.
+            var last = runs[^1];
+            var narrow = last.End - last.Start <= MaxScrollbarWidth;
+            if (narrow && (runs.Count > 1 || older.Width - last.End <= MaxScrollbarWidth))
             {
-                right = runs[^2].End;
+                runs.RemoveAt(runs.Count - 1);
             }
 
-            return (runs[0].Start, right);
+            return runs.Count == 0 ? (0, 0) : (runs[0].Start, runs[^1].End);
         }
 
         /// <summary>A hash of each row over columns [left, right), and whether that part of the row is one colour.</summary>

@@ -17,7 +17,7 @@ Written in C# with WPF on .NET 10.
 
 | Scrolling window snip: the overlay outlines the part that scrolls | The result: the whole document in one tall image |
 |---|---|
-| ![Capture overlay in scrolling-window mode over Notepad](docs/screenshots/capture-overlay.png) | ![The editor showing a 948 by 1906 pixel scrolling capture](docs/screenshots/scrolling-result.png) |
+| ![Capture overlay in scrolling-window mode over Notepad](docs/screenshots/capture-overlay.png) | ![The editor showing a scrolling capture of a whole document](docs/screenshots/scrolling-result.png) |
 
 ## Why
 

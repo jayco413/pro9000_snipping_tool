@@ -22,14 +22,14 @@
       "to": "start-snip.ps1"
     },
     {
-      "from": "README.md",
+      "from": "tools/vm-gui-test/demo.md",
       "to": "README.md"
     }
   ],
   "steps": [
     {
       "name": "Notepad with the README opens",
-      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\open-window.ps1' -Arguments \"-Path '{files}\\README.md' -X 30 -Y 20 -Width 960 -Height 680\"",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\open-window.ps1' -Arguments \"-Path '{files}\\README.md' -X 0 -Y 0 -Width 1024 -Height 720\"",
       "expect": "RESULT OK"
     },
     {
