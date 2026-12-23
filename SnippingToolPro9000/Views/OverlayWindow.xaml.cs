@@ -91,14 +91,13 @@ namespace SnippingToolPro9000.Views
             var recording = action == OverlayAction.Record;
             RectangleButton.IsChecked = action is OverlayAction.Snip or OverlayAction.Record && mode == CaptureMode.Rectangle;
             FreeformButton.IsChecked = action == OverlayAction.Snip && mode == CaptureMode.Freeform;
-            WindowButton.IsChecked = action == OverlayAction.Snip && mode == CaptureMode.Window;
+            WindowButton.IsChecked = action is OverlayAction.Snip or OverlayAction.Record && mode == CaptureMode.Window;
             ScrollingButton.IsChecked = action == OverlayAction.Snip && mode == CaptureMode.Scrolling;
             FullScreenButton.IsChecked = action is OverlayAction.Snip or OverlayAction.Record && mode == CaptureMode.FullScreen;
             TextExtractorButton.IsChecked = action == OverlayAction.TextExtractor;
             ColorPickerButton.IsChecked = action == OverlayAction.ColorPicker;
             var snipOnly = recording ? Visibility.Collapsed : Visibility.Visible;
             FreeformButton.Visibility = snipOnly;
-            WindowButton.Visibility = snipOnly;
             ScrollingButton.Visibility = snipOnly;
             TextExtractorButton.Visibility = snipOnly;
             ColorPickerButton.Visibility = snipOnly;
@@ -236,7 +235,9 @@ namespace SnippingToolPro9000.Views
                         var clipped = window.Bounds.Intersect(_session.Screen.Bounds);
                         if (!clipped.IsEmpty)
                         {
-                            Complete(CaptureMode.Window, clipped, null);
+                            // A recording follows the window itself, so it keeps the window's full bounds.
+                            var area = _session.Action == OverlayAction.Record ? window.Bounds : clipped;
+                            _session.Complete(new OverlayResult(_session.Action, CaptureMode.Window, area, null, Monitor, _session.Screen, null) { TargetWindow = window });
                             return;
                         }
                     }
@@ -365,12 +366,14 @@ namespace SnippingToolPro9000.Views
             {
                 CompleteColorPick(Mouse.GetPosition(this));
             }
-            else if (_session.Action != OverlayAction.Record && Keyboard.Modifiers == ModifierKeys.Shift && e.Key is Key.Left or Key.Right)
+            else if (Keyboard.Modifiers == ModifierKeys.Shift && e.Key is Key.Left or Key.Right)
             {
-                // Shift+arrow cycles snip modes.
-                var modes = new[] { CaptureMode.Rectangle, CaptureMode.Freeform, CaptureMode.Window, CaptureMode.FullScreen, CaptureMode.Scrolling };
-                var index = Array.IndexOf(modes, _session.Mode);
-                index = (index + (e.Key == Key.Right ? 1 : modes.Length - 1)) % modes.Length;
+                // Shift+arrow cycles the modes the toolbar shows.
+                var modes = _session.Action == OverlayAction.Record
+                    ? RecordingLayout.Modes
+                    : new[] { CaptureMode.Rectangle, CaptureMode.Freeform, CaptureMode.Window, CaptureMode.FullScreen, CaptureMode.Scrolling };
+                var index = Math.Max(0, modes.ToList().IndexOf(_session.Mode));
+                index = (index + (e.Key == Key.Right ? 1 : modes.Count - 1)) % modes.Count;
                 _session.SetMode(modes[index]);
             }
         }

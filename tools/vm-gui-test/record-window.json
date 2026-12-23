@@ -1,0 +1,191 @@
+{
+  "name": "snipping-tool-record-window",
+  "vms": [
+    "windows"
+  ],
+  "build": "dotnet publish SnippingToolPro9000/SnippingToolPro9000.csproj -c Release -r win-x64 --self-contained -p:Platform=x64 -o {out}/app",
+  "artifact": "{out}/app",
+  "app": "{app_dir}\\SnippingToolPro9000.exe",
+  "process": "SnippingToolPro9000",
+  "window": {
+    "x": 600,
+    "y": 20,
+    "width": 400,
+    "height": 300
+  },
+  "start_timeout": 90,
+  "settle": 1.0,
+  "files": [
+    {
+      "from": "tools/vm-gui-test/open-window.ps1",
+      "to": "open-window.ps1"
+    },
+    {
+      "from": "tools/vm-gui-test/start-snip.ps1",
+      "to": "start-snip.ps1"
+    },
+    {
+      "from": "tools/vm-gui-test/recording-toolbar.ps1",
+      "to": "recording-toolbar.ps1"
+    },
+    {
+      "from": "tools/vm-gui-test/window-actions.ps1",
+      "to": "window-actions.ps1"
+    },
+    {
+      "from": "tools/vm-gui-test/check-recording.ps1",
+      "to": "check-recording.ps1"
+    }
+  ],
+  "steps": [
+    {
+      "shot": "01-app-started"
+    },
+    {
+      "name": "no recordings left from an earlier run",
+      "guest": "Remove-Item \"$([Environment]::GetFolderPath('MyVideos'))\\Screen Recordings\\*.mp4\" -ErrorAction SilentlyContinue; 'RESULT OK'",
+      "expect": "RESULT OK"
+    },
+    {
+      "name": "window recording: Notepad opens",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\open-window.ps1' -Arguments '-Kind notepad -Lines 120 -X 60 -Y 200 -Width 500 -Height 380'",
+      "expect": "RESULT OK"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\start-snip.ps1' -Arguments \"-App '{app_dir}\\SnippingToolPro9000.exe' -Record -Mode window -PointAt '310,400'\""
+    },
+    {
+      "wait": 2
+    },
+    {
+      "shot": "02-overlay-window-mode"
+    },
+    {
+      "click": "(310, 400)"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "shot": "03-toolbar-ready"
+    },
+    {
+      "name": "window recording: Start",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\recording-toolbar.ps1' -Arguments '-Button StartButton'",
+      "expect": "RESULT OK"
+    },
+    {
+      "wait": 5
+    },
+    {
+      "shot": "04-recording"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\window-actions.ps1' -Arguments '-Action cover -X 120 -Y 300 -Seconds 4' -NoWait"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "shot": "05-covered"
+    },
+    {
+      "wait": 3
+    },
+    {
+      "name": "window recording: Notepad moves",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\window-actions.ps1' -Arguments '-Action move -X 300 -Y 260 -Seconds 2'",
+      "expect": "RESULT OK"
+    },
+    {
+      "wait": 1
+    },
+    {
+      "shot": "06-moved"
+    },
+    {
+      "name": "window recording: Stop",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\recording-toolbar.ps1' -Arguments '-Button StopButton'",
+      "expect": "RESULT OK"
+    },
+    {
+      "name": "window recording: video is the window's size and shows only the window",
+      "guest": "& '{files}\\check-recording.ps1' -Width 500 -Height 380 -Count 1 -Expect capture -CopyTo '{work}\\frames-1'",
+      "expect": "RESULT PASS"
+    },
+    {
+      "shot": "07-editor"
+    },
+    {
+      "name": "closing the window ends the recording: Notepad opens",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\open-window.ps1' -Arguments '-Kind notepad -Lines 120 -X 60 -Y 200 -Width 500 -Height 380'",
+      "expect": "RESULT OK"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\start-snip.ps1' -Arguments \"-App '{app_dir}\\SnippingToolPro9000.exe' -Record -Mode window -PointAt '310,400'\""
+    },
+    {
+      "wait": 2
+    },
+    {
+      "click": "(310, 400)"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "name": "closing the window ends the recording: Start",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\recording-toolbar.ps1' -Arguments '-Button StartButton'",
+      "expect": "RESULT OK"
+    },
+    {
+      "wait": 6
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\window-actions.ps1' -Arguments '-Action close'",
+      "expect": "RESULT OK"
+    },
+    {
+      "name": "closing the window ends the recording: the video is saved",
+      "guest": "& '{files}\\check-recording.ps1' -Width 500 -Height 380 -Count 2 -Expect capture -Forbid ''",
+      "expect": "RESULT PASS"
+    },
+    {
+      "shot": "08-after-close"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\start-snip.ps1' -Arguments \"-App '{app_dir}\\SnippingToolPro9000.exe' -Record -Mode rectangle\""
+    },
+    {
+      "wait": 3
+    },
+    {
+      "drag": "(100, 120)",
+      "to": "(500, 420)"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "name": "rectangle recording still works: Start",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\recording-toolbar.ps1' -Arguments '-Button StartButton'",
+      "expect": "RESULT OK"
+    },
+    {
+      "wait": 6
+    },
+    {
+      "shot": "09-rectangle-recording"
+    },
+    {
+      "name": "rectangle recording still works: Stop",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\recording-toolbar.ps1' -Arguments '-Button StopButton'",
+      "expect": "RESULT OK"
+    },
+    {
+      "name": "rectangle recording still works: the video is the area's size",
+      "guest": "& '{files}\\check-recording.ps1' -Width 400 -Height 300 -Count 3 -Expect '' -Forbid ''",
+      "expect": "RESULT PASS"
+    }
+  ]
+}

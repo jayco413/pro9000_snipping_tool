@@ -25,5 +25,8 @@ namespace SnippingToolPro9000.Capture
     {
         /// <summary>The window to scroll, in scrolling mode; null otherwise.</summary>
         public ScrollTarget? ScrollTarget { get; init; }
+
+        /// <summary>The window that was clicked, in window mode; null otherwise.</summary>
+        public WindowInfo? TargetWindow { get; init; }
     }
 }

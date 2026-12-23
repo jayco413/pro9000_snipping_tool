@@ -8,6 +8,7 @@ maintainer tooling: it is not part of the build or CI, which rely on the headles
     python -m vm_gui_test run tools/vm-gui-test/vm-gui-test.json [--no-build]
     python -m vm_gui_test run tools/vm-gui-test/browsers.json [--no-build]
     python -m vm_gui_test run tools/vm-gui-test/screenshots.json [--no-build]
+    python -m vm_gui_test run tools/vm-gui-test/record-window.json [--no-build]
 
 **Keep a VMConnect window open on the VM while it runs** (`vmconnect localhost <vm name>`). The harness sends its
 own input from the host, but the app scrolls with `SendInput` inside the guest, and Windows drops that input while
@@ -30,6 +31,18 @@ be one more than the line above it, with every line present once.
 
 The app runs with `SNIPPINGTOOLPRO9000_SCROLL_TRACE` set, so each step (notches, offset, recoveries) is logged to
 `scroll-trace.log` in the guest work folder; the last step prints the summary lines.
+
+## `record-window.json`: window and rectangle recordings
+
+Starts recordings with `--record window` / `--record rectangle`, presses the recording toolbar's buttons through UI
+Automation (`recording-toolbar.ps1`), and reads frames of the saved MP4 with Windows OCR (`check-recording.ps1`).
+The test VM has no audio devices, so this also covers recording without sound.
+
+| Scenario | Checks |
+|---|---|
+| Record Notepad; a topmost window covers it for 4 s; Notepad is moved | The video is the window's visible size; every frame shows Notepad's text and none shows the cover window (from 0.5 s, so no black start) |
+| Record Notepad, then close Notepad | The recording stops and is saved |
+| Drag a 400x300 rectangle and record it | The video is 400x300 |
 
 ## `browsers.json`: scrolling capture in web browsers
 

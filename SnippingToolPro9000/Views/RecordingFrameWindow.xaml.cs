@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Interop;
 using SnippingToolPro9000.Domain.Models;
+using SnippingToolPro9000.Domain.Services;
 using SnippingToolPro9000.Platform.Windowing;
 
 namespace SnippingToolPro9000.Views
@@ -11,12 +12,12 @@ namespace SnippingToolPro9000.Views
     public partial class RecordingFrameWindow : Window
     {
         private const int FramePixels = 3;
-        private readonly PixelRect _bounds;
+        private PixelRect _bounds;
 
         public RecordingFrameWindow(PixelRect region)
         {
             InitializeComponent();
-            _bounds = new PixelRect(region.X - FramePixels, region.Y - FramePixels, region.Width + (2 * FramePixels), region.Height + (2 * FramePixels));
+            _bounds = RecordingLayout.Outline(region, FramePixels);
             Left = _bounds.X;
             Top = _bounds.Y;
             SourceInitialized += (_, _) =>
@@ -27,6 +28,17 @@ namespace SnippingToolPro9000.Views
                 WindowPlacement.SetBounds(hwnd, _bounds);
             };
             DpiChanged += (_, _) => WindowPlacement.SetBounds(new WindowInteropHelper(this).Handle, _bounds);
+        }
+
+        /// <summary>Moves the outline to surround <paramref name="region"/>.</summary>
+        public void SetRegion(PixelRect region)
+        {
+            _bounds = RecordingLayout.Outline(region, FramePixels);
+            var hwnd = new WindowInteropHelper(this).Handle;
+            if (hwnd != IntPtr.Zero)
+            {
+                WindowPlacement.SetBounds(hwnd, _bounds);
+            }
         }
 
         public void SetPaused(bool paused) =>

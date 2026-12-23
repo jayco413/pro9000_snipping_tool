@@ -4,7 +4,7 @@ namespace SnippingToolPro9000.Domain.Services
 {
     /// <summary>
     /// Parses launch arguments:
-    /// <c>--snip [rectangle|window|fullscreen|freeform]</c>, <c>--record</c>, <c>--text</c>, <c>--color</c>,
+    /// <c>--snip [rectangle|window|fullscreen|freeform]</c>, <c>--record [rectangle|window|fullscreen]</c>, <c>--text</c>, <c>--color</c>,
     /// <c>--background</c>, or a path to an image or video to open.
     /// </summary>
     public static class CommandLineParser
@@ -32,6 +32,13 @@ namespace SnippingToolPro9000.Domain.Services
                         break;
                     case "--record":
                         action = OverlayAction.Record;
+                        if (i + 1 < args.Count && TryParseMode(args[i + 1], out var r))
+                        {
+                            // A recording cannot be freeform or scrolling; those start as a rectangle.
+                            mode = RecordingLayout.NormalizeMode(r);
+                            i++;
+                        }
+
                         break;
                     case "--text":
                         action = OverlayAction.TextExtractor;

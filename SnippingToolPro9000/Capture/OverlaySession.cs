@@ -1,5 +1,6 @@
 using System.Windows;
 using SnippingToolPro9000.Domain.Models;
+using SnippingToolPro9000.Domain.Services;
 using SnippingToolPro9000.Platform.Capture;
 using SnippingToolPro9000.Platform.Windowing;
 using SnippingToolPro9000.Views;
@@ -20,7 +21,7 @@ namespace SnippingToolPro9000.Capture
             Monitors = monitors;
             Windows = windows;
             Action = action;
-            Mode = action == OverlayAction.Record && mode is not (CaptureMode.Rectangle or CaptureMode.FullScreen) ? CaptureMode.Rectangle : mode;
+            Mode = action == OverlayAction.Record ? RecordingLayout.NormalizeMode(mode) : mode;
             ToolbarMonitor = monitors.FirstOrDefault(m => m.Bounds.Contains(cursor)) ?? monitors.First(m => m.IsPrimary);
         }
 

@@ -4,7 +4,7 @@ using SnippingToolPro9000.Domain.Models;
 namespace SnippingToolPro9000.Platform.Recording
 {
     /// <summary>
-    /// Records a region of one monitor to MP4 (H.264 + AAC) with optional system audio and microphone.
+    /// Records a region of one monitor, or one window, to MP4 (H.264 + AAC) with optional system audio and microphone.
     /// Events are raised on a recorder thread; UI callers must marshal to their dispatcher.
     /// </summary>
     public sealed class ScreenRecordingSession : IDisposable
@@ -25,7 +25,9 @@ namespace SnippingToolPro9000.Platform.Recording
 
         public bool SystemAudioEnabled => _systemAudio?.IsAudioCaptureEnabled == true;
 
-        public static bool HasMicrophone => Recorder.GetSystemAudioCaptureDevices().Count > 0;
+        public static bool HasMicrophone => AudioEndpoints.HasInput;
+
+        public static bool HasSystemAudio => AudioEndpoints.HasOutput;
 
         /// <summary>
         /// Starts recording <paramref name="region"/> (virtual-desktop pixels) which must lie on <paramref name="monitor"/>.
@@ -33,22 +35,60 @@ namespace SnippingToolPro9000.Platform.Recording
         public void Start(string outputPath, MonitorInfo monitor, PixelRect region, bool microphone, bool systemAudio)
         {
             ArgumentNullException.ThrowIfNull(monitor);
-            if (_recorder != null)
-            {
-                throw new InvalidOperationException("A recording is already in progress.");
-            }
-
             var local = region.Intersect(monitor.Bounds).Offset(-monitor.Bounds.X, -monitor.Bounds.Y).ToEvenSize();
             if (local.Width < 2 || local.Height < 2)
             {
                 throw new ArgumentException("Recording region is too small.", nameof(region));
             }
 
+            var source = new DisplayRecordingSource(monitor.DeviceName)
+            {
+                SourceRect = new ScreenRect(local.X, local.Y, local.Width, local.Height),
+                IsCursorCaptureEnabled = true,
+                IsBorderRequired = false,
+            };
+            Record(outputPath, source, new OutputOptions { RecorderMode = RecorderMode.Video }, microphone, systemAudio);
+        }
+
+        /// <summary>
+        /// Starts recording one window, whatever covers it and wherever it moves. The video keeps the window's size at
+        /// the start (<paramref name="size"/>, in pixels); if the window is resized, its picture is scaled to fit.
+        /// </summary>
+        public void StartWindow(string outputPath, long windowHandle, PixelRect size, bool microphone, bool systemAudio)
+        {
+            var even = size.ToEvenSize();
+            if (even.Width < 2 || even.Height < 2)
+            {
+                throw new ArgumentException("The window is too small to record.", nameof(size));
+            }
+
+            var source = new WindowRecordingSource(new IntPtr(windowHandle))
+            {
+                IsCursorCaptureEnabled = true,
+                IsBorderRequired = false,
+            };
+            var output = new OutputOptions
+            {
+                RecorderMode = RecorderMode.Video,
+                OutputFrameSize = new ScreenSize(even.Width, even.Height),
+                Stretch = StretchMode.Uniform,
+            };
+            Record(outputPath, source, output, microphone, systemAudio);
+        }
+
+        private void Record(string outputPath, RecordingSourceBase source, OutputOptions output, bool microphone, bool systemAudio)
+        {
+            if (_recorder != null)
+            {
+                throw new InvalidOperationException("A recording is already in progress.");
+            }
+
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath)!);
             // The Default sources carry the real device ids; a source built without one fails inside the native recorder.
             // Either is null when the machine has no such device, and the recording then simply has no track for it.
-            _microphone = CaptureAudioSource.Default;
-            _systemAudio = LoopbackAudioSource.Default;
+            // The library is asked only when a device exists: with none, its device listing crashes the process.
+            _microphone = HasMicrophone ? CaptureAudioSource.Default : null;
+            _systemAudio = HasSystemAudio ? LoopbackAudioSource.Default : null;
             var audioSources = new List<AudioSourceBase>();
             if (_systemAudio != null)
             {
@@ -61,21 +101,11 @@ namespace SnippingToolPro9000.Platform.Recording
                 _microphone.IsAudioCaptureEnabled = microphone;
                 audioSources.Add(_microphone);
             }
+
             var options = new RecorderOptions
             {
-                SourceOptions = new SourceOptions
-                {
-                    RecordingSources = new List<RecordingSourceBase>
-                    {
-                        new DisplayRecordingSource(monitor.DeviceName)
-                        {
-                            SourceRect = new ScreenRect(local.X, local.Y, local.Width, local.Height),
-                            IsCursorCaptureEnabled = true,
-                            IsBorderRequired = false,
-                        },
-                    },
-                },
-                OutputOptions = new OutputOptions { RecorderMode = RecorderMode.Video },
+                SourceOptions = new SourceOptions { RecordingSources = new List<RecordingSourceBase> { source } },
+                OutputOptions = output,
                 AudioOptions = new AudioOptions
                 {
                     IsAudioEnabled = audioSources.Count > 0,
