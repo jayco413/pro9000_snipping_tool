@@ -6,6 +6,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
+### Added
+
+- Window recordings: pick **Window** on the recording overlay and click a window. The recording follows the window
+  as it moves, leaves out windows that cover it, and stops (keeping the video) if the window is closed. Also
+  `--record window` (and `--record rectangle|fullscreen`).
+- VM GUI test for recordings (`tools/vm-gui-test/record-window.json`).
+
+### Fixed
+
+- Starting a recording on a PC with no audio devices (such as a virtual machine) closed the app. The microphone and
+  system audio buttons are now grayed out when there is no such device.
+
 ## [1.1.0] - 2026-12-14
 
 ### Added
@@ -41,6 +55,7 @@ First public, open-source release (MIT). Versions 0.1.0-0.2.2 were private build
   [Not Yet Included](User%20Documentation/SnippingToolPro9000/Not%20Yet%20Included.md).
 - The installer's publisher (Manufacturer) is now Slade Digital, LLC.
 
-[Unreleased]: https://github.com/jayco413/pro9000_snipping_tool/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/jayco413/pro9000_snipping_tool/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/jayco413/pro9000_snipping_tool/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/jayco413/pro9000_snipping_tool/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/jayco413/pro9000_snipping_tool/releases/tag/v1.0.0

@@ -1,7 +1,6 @@
-using System.Diagnostics;
-using System.Runtime.InteropServices;
 using SnippingToolPro9000.Domain.Models;
 using SnippingToolPro9000.Platform.Interop;
+using SnippingToolPro9000.Platform.Windowing;
 
 namespace SnippingToolPro9000.Platform.Capture
 {
@@ -42,7 +41,7 @@ namespace SnippingToolPro9000.Platform.Capture
                     return true;
                 }
 
-                var bounds = GetBounds(hwnd);
+                var bounds = WindowBounds.Get(hwnd);
                 if (bounds.Width < 2 || bounds.Height < 2)
                 {
                     return true;
@@ -53,23 +52,6 @@ namespace SnippingToolPro9000.Platform.Capture
                 return true;
             }, IntPtr.Zero);
             return windows;
-        }
-
-        /// <summary>
-        /// Visible bounds without the invisible resize border Windows 10/11 adds around windows.
-        /// </summary>
-        private static PixelRect GetBounds(IntPtr hwnd)
-        {
-            if (NativeMethods.DwmGetWindowAttribute(hwnd, NativeMethods.DwmwaExtendedFrameBounds, out NativeMethods.Rect r, Marshal.SizeOf<NativeMethods.Rect>()) != 0)
-            {
-                if (!NativeMethods.GetWindowRect(hwnd, out r))
-                {
-                    Debug.WriteLine($"GetWindowRect failed for {hwnd}");
-                    return default;
-                }
-            }
-
-            return new PixelRect(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top);
         }
     }
 }

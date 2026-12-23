@@ -146,7 +146,7 @@ namespace SnippingToolPro9000
                     _ = _controller.StartCaptureAsync(OverlayAction.Snip, request.Mode ?? Services.Settings.LastCaptureMode, 0, null);
                     break;
                 case OverlayAction.Record:
-                    _controller.StartRecordingFromBackground();
+                    _ = _controller.StartCaptureAsync(OverlayAction.Record, request.Mode ?? CaptureMode.Rectangle, 0, null);
                     break;
                 case OverlayAction.TextExtractor:
                     _controller.StartTextExtractor();

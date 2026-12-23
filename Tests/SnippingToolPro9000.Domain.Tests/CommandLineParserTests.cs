@@ -38,6 +38,27 @@ namespace SnippingToolPro9000.Domain.Tests
             Assert.Equal(expected, CommandLineParser.Parse(new[] { arg }).Action);
         }
 
+        [Theory]
+        [InlineData("window", CaptureMode.Window)]
+        [InlineData("fullscreen", CaptureMode.FullScreen)]
+        [InlineData("rect", CaptureMode.Rectangle)]
+        public void Record_TakesARecordableMode(string text, CaptureMode expected)
+        {
+            var request = CommandLineParser.Parse(new[] { "--record", text });
+
+            Assert.Equal(OverlayAction.Record, request.Action);
+            Assert.Equal(expected, request.Mode);
+        }
+
+        [Fact]
+        public void Record_TurnsAModeItCannotUse_IntoRectangle()
+        {
+            var request = CommandLineParser.Parse(new[] { "--record", "freeform" });
+
+            Assert.Equal(CaptureMode.Rectangle, request.Mode);
+            Assert.Null(request.FilePath);
+        }
+
         [Fact]
         public void BareArgument_IsAFileToOpen_AndUnknownSwitchesAreIgnored()
         {
