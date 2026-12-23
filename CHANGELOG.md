@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Window recordings: pick **Window** on the recording overlay and click a window. The recording follows the window
+  as it moves, leaves out windows that cover it, and stops (keeping the video) if the window is closed. Also
+  `--record window` (and `--record rectangle|fullscreen`).
+- VM GUI test for recordings (`tools/vm-gui-test/record-window.json`).
+
+### Fixed
+
+- Starting a recording on a PC with no audio devices (such as a virtual machine) closed the app. The microphone and
+  system audio buttons are now grayed out when there is no such device.
+
 ## [1.1.0] - 2026-12-14
 
 ### Added

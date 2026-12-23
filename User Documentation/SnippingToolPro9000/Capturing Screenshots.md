@@ -34,7 +34,8 @@ After you click, the app scrolls the window back to the top and then down to the
 - The window is left scrolled to the bottom.
 - Web browsers: click the page. The browser's tabs and address bar appear once, at the top. Links that pass under the pointer while the page scrolls can show the browser's link preview in the bottom corner of the snip.
 - Animated content (videos, moving adverts) can make the pieces fail to line up. Capture stops at that point.
-- Scrolling window is a snip mode only. It is not available for recordings, the text extractor or the color picker.
+- Scrolling window is a snip mode only. It is not available for recordings (which offer rectangle, window and full
+  screen), the text extractor or the color picker.
 
 ## Delay
 

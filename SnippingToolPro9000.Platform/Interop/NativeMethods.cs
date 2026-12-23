@@ -48,6 +48,13 @@ namespace SnippingToolPro9000.Platform.Interop
         public const int VkSnapshot = 0x2C;
         public const uint SwpNoZOrder = 0x0004;
         public const uint SwpNoActivate = 0x0010;
+        public const uint SwpNoSize = 0x0001;
+        public const uint SwpNoMove = 0x0002;
+        public const uint SwpFrameChanged = 0x0020;
+        public const uint RdwInvalidate = 0x0001;
+        public const uint RdwAllChildren = 0x0080;
+        public const uint RdwUpdateNow = 0x0100;
+        public const uint RdwFrame = 0x0400;
         public const uint GaRoot = 2;
 
         public delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr lParam);
@@ -236,6 +243,10 @@ namespace SnippingToolPro9000.Platform.Interop
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool IsIconic(IntPtr hwnd);
 
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool IsWindow(IntPtr hwnd);
+
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         public static extern int GetWindowText(IntPtr hwnd, char[] text, int maxCount);
 
@@ -283,6 +294,10 @@ namespace SnippingToolPro9000.Platform.Interop
         [DllImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         public static extern bool SetWindowPos(IntPtr hwnd, IntPtr insertAfter, int x, int y, int cx, int cy, uint flags);
+
+        [DllImport("user32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        public static extern bool RedrawWindow(IntPtr hwnd, IntPtr updateRect, IntPtr updateRegion, uint flags);
 
         [DllImport("user32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]

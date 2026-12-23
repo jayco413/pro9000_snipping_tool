@@ -3,6 +3,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using SnippingToolPro9000.Domain.Models;
+using SnippingToolPro9000.Domain.Services;
 using SnippingToolPro9000.Platform.Windowing;
 
 namespace SnippingToolPro9000.Views
@@ -12,18 +13,20 @@ namespace SnippingToolPro9000.Views
     /// </summary>
     public partial class RecordingToolbarWindow : Window
     {
-        private readonly PixelRect _region;
-        private readonly MonitorInfo _monitor;
+        private PixelRect _region;
+        private PixelRect _monitor;
 
-        public RecordingToolbarWindow(PixelRect region, MonitorInfo monitor, bool microphone, bool systemAudio, bool hasMicrophone)
+        public RecordingToolbarWindow(PixelRect region, MonitorInfo monitor, bool microphone, bool systemAudio, bool hasMicrophone, bool hasSystemAudio)
         {
             InitializeComponent();
             _region = region;
-            _monitor = monitor;
+            _monitor = monitor.Bounds;
             MicButton.IsChecked = microphone && hasMicrophone;
             MicButton.IsEnabled = hasMicrophone;
             MicButton.ToolTip = hasMicrophone ? "Microphone" : "No microphone found";
-            SystemAudioButton.IsChecked = systemAudio;
+            SystemAudioButton.IsChecked = systemAudio && hasSystemAudio;
+            SystemAudioButton.IsEnabled = hasSystemAudio;
+            SystemAudioButton.ToolTip = hasSystemAudio ? "System audio" : "No audio output device found";
             UpdateAudioGlyphs();
             Left = monitor.Bounds.X;
             Top = monitor.Bounds.Y;
@@ -59,6 +62,14 @@ namespace SnippingToolPro9000.Views
             Dispatcher.BeginInvoke(Place);
         }
 
+        /// <summary>Moves the toolbar to its place around <paramref name="region"/> on <paramref name="monitor"/>.</summary>
+        public void SetRegion(PixelRect region, PixelRect monitor)
+        {
+            _region = region;
+            _monitor = monitor;
+            Place();
+        }
+
         public void SetCountdown(int seconds)
         {
             ((System.Windows.Controls.TextBlock)((System.Windows.Controls.StackPanel)StartButton.Content).Children[1]).Text = seconds > 0 ? seconds.ToString(System.Globalization.CultureInfo.InvariantCulture) : "Start";
@@ -79,24 +90,8 @@ namespace SnippingToolPro9000.Views
             var dpi = VisualTreeHelper.GetDpi(this);
             var width = (int)Math.Ceiling(ActualWidth * dpi.DpiScaleX);
             var height = (int)Math.Ceiling(ActualHeight * dpi.DpiScaleY);
-            const int gap = 12;
-            var x = _region.X + ((_region.Width - width) / 2);
-            int y;
-            if (_region.Y - height - gap >= _monitor.Bounds.Y)
-            {
-                y = _region.Y - height - gap;
-            }
-            else if (_region.Bottom + height + gap <= _monitor.Bounds.Bottom)
-            {
-                y = _region.Bottom + gap;
-            }
-            else
-            {
-                y = _region.Y + gap;
-            }
-
-            x = Math.Clamp(x, _monitor.Bounds.X, Math.Max(_monitor.Bounds.X, _monitor.Bounds.Right - width));
-            WindowPlacement.SetBounds(hwnd, new PixelRect(x, y, width, height));
+            var position = RecordingLayout.ToolbarPosition(_region, _monitor, width, height, 12);
+            WindowPlacement.SetBounds(hwnd, new PixelRect(position.X, position.Y, width, height));
         }
 
         private void UpdateAudioGlyphs()
