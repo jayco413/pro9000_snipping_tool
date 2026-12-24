@@ -31,7 +31,8 @@ text and colors are captures of their own, and everything runs locally with no a
 - **Markup**: pen, highlighter, eraser, shapes and emoji, ruler with snapping, crop, zoom, undo/redo.
 - **Tabs**: each capture opens in its own tab; drag tabs between windows; your session is kept.
 - **Screen recording** of an area, a window (follows it as it moves; windows over it are left out) or the full
-  screen, to MP4 with microphone and system audio, trim, and GIF export.
+  screen, to MP4 with microphone and system audio, trim, GIF export, and compression to a file size (for
+  example under 25 MB).
 - **Text extractor** and **Text actions** using on-device OCR, with Quick redact for emails and phone numbers.
 - **Color picker** that copies HEX, RGB or HSL.
 - Optional use of **Print Screen**, **Windows+Shift+S** and **Windows+Shift+R** while the app runs.

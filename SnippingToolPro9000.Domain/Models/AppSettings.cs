@@ -43,6 +43,9 @@ namespace SnippingToolPro9000.Domain.Models
 
         public bool RecordSystemAudioByDefault { get; set; } = true;
 
+        /// <summary>The size limit last used to compress a recording, in megabytes.</summary>
+        public double CompressTargetMegabytes { get; set; } = VideoSizeDefaults.TargetMegabytes;
+
         // Appearance
         public AppTheme Theme { get; set; } = AppTheme.System;
 

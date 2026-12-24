@@ -1,0 +1,111 @@
+{
+  "name": "snipping-tool-compress-video",
+  "vms": [
+    "windows"
+  ],
+  "build": "dotnet publish SnippingToolPro9000/SnippingToolPro9000.csproj -c Release -r win-x64 --self-contained -p:Platform=x64 -o {out}/app",
+  "artifact": "{out}/app",
+  "app": "{app_dir}\\SnippingToolPro9000.exe",
+  "process": "SnippingToolPro9000",
+  "window": {
+    "x": 600,
+    "y": 20,
+    "width": 400,
+    "height": 300
+  },
+  "start_timeout": 90,
+  "settle": 1.0,
+  "files": [
+    {
+      "from": "tools/vm-gui-test/open-window.ps1",
+      "to": "open-window.ps1"
+    },
+    {
+      "from": "tools/vm-gui-test/start-snip.ps1",
+      "to": "start-snip.ps1"
+    },
+    {
+      "from": "tools/vm-gui-test/recording-toolbar.ps1",
+      "to": "recording-toolbar.ps1"
+    },
+    {
+      "from": "tools/vm-gui-test/window-actions.ps1",
+      "to": "window-actions.ps1"
+    },
+    {
+      "from": "tools/vm-gui-test/compress-video.ps1",
+      "to": "compress-video.ps1"
+    }
+  ],
+  "steps": [
+    {
+      "shot": "01-app-started"
+    },
+    {
+      "name": "no recordings left from an earlier run",
+      "guest": "Remove-Item \"$([Environment]::GetFolderPath('MyVideos'))\\Screen Recordings\\*.mp4\" -ErrorAction SilentlyContinue; 'RESULT OK'",
+      "expect": "RESULT OK"
+    },
+    {
+      "name": "something on screen moves: Notepad opens",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\open-window.ps1' -Arguments '-Kind notepad -Lines 120 -X 60 -Y 200 -Width 500 -Height 380'",
+      "expect": "RESULT OK"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\start-snip.ps1' -Arguments \"-App '{app_dir}\\SnippingToolPro9000.exe' -Record -Mode fullscreen\""
+    },
+    {
+      "wait": 3
+    },
+    {
+      "shot": "02-overlay-fullscreen"
+    },
+    {
+      "click": "(512, 384)"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "name": "full-screen recording: Start",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\recording-toolbar.ps1' -Arguments '-Button StartButton'",
+      "expect": "RESULT OK"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "name": "full-screen recording: Notepad moves around",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\window-actions.ps1' -Arguments '-Action move -X 400 -Y 100 -Seconds 4'",
+      "expect": "RESULT OK"
+    },
+    {
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\window-actions.ps1' -Arguments '-Action move -X 60 -Y 300 -Seconds 4'",
+      "expect": "RESULT OK"
+    },
+    {
+      "name": "full-screen recording: Stop",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\recording-toolbar.ps1' -Arguments '-Button StopButton'",
+      "expect": "RESULT OK"
+    },
+    {
+      "wait": 4
+    },
+    {
+      "shot": "03-editor"
+    },
+    {
+      "name": "compress to half the recording's size and copy it",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\compress-video.ps1' -Arguments '-Fraction 0.5'",
+      "expect": "RESULT PASS"
+    },
+    {
+      "shot": "04-after-compress"
+    },
+    {
+      "name": "compress to a third of the size",
+      "guest": "& '{work}\\..\\tools\\run-on-desktop.ps1' -Script '{files}\\compress-video.ps1' -Arguments '-Fraction 0.33'",
+      "expect": "RESULT PASS"
+    }
+  ]
+}

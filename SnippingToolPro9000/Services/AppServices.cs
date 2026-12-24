@@ -62,6 +62,8 @@ namespace SnippingToolPro9000.Services
 
         public GifExporter GifExporter { get; } = new();
 
+        public VideoCompressor VideoCompressor { get; } = new();
+
         public CaptureFileNamer FileNamer => new(Clock);
 
         public string ScreenshotsFolder => string.IsNullOrWhiteSpace(Settings.ScreenshotsFolder) ? DefaultFolders.Screenshots : Settings.ScreenshotsFolder;

@@ -42,3 +42,15 @@ Click **Trim**, drag the start and end handles, then save. The trimmed copy is s
 ## Export as GIF
 
 Click **Export GIF**, choose **Low quality** (8 frames per second, up to 640 pixels wide) or **High quality** (15 frames per second, up to 1280 pixels wide), then **Save as** or **Copy**. GIFs loop and include at most the first 30 seconds of the trimmed range.
+
+## Compress to a file size
+
+Click **Compress** to make a copy that is at or under a size you choose, for example to fit a 25 MB upload or attachment limit. Type the size in megabytes or pick **10**, **25**, **50** or **100 MB**, then **Save as** or **Copy**. If **Trim** is open, only the trimmed part is compressed. The original is not changed.
+
+- The window shows the picture size and frame rate the copy will have. Smaller sizes lower the picture size first, then the frame rate (down to 15 frames per second); sound is kept.
+- If the size is too small for the length of the video, the window says the smallest size that works; trim the video shorter or choose a larger size.
+- A recording that is already under the size is copied as it is.
+- 1 MB is 1,000,000 bytes, so a copy that fits 25 MB also fits sites that count 25 MB as 25 × 1,048,576 bytes.
+- Compressing takes a few seconds for each minute of video. The encoder sometimes misses the size, so the app checks the file and, if needed, encodes it again; **Stop** cancels.
+
+The last size you used is remembered.

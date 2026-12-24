@@ -48,6 +48,26 @@ namespace SnippingToolPro9000.Domain.Tests
             Assert.True(settings.AddBorder);
             Assert.True(settings.RunInBackground);
             Assert.True(settings.GlobalHotkeysEnabled);
+            Assert.Equal(25, settings.CompressTargetMegabytes);
+        }
+
+        [Theory]
+        [InlineData("0")]
+        [InlineData("-3")]
+        [InlineData("1e9")]
+        public void CompressTargetOutOfRange_FallsBackToTheDefault(string value)
+        {
+            var settings = SettingsSerializer.Deserialize($"{{\"CompressTargetMegabytes\": {value}}}");
+
+            Assert.Equal(25, settings.CompressTargetMegabytes);
+        }
+
+        [Fact]
+        public void CompressTarget_RoundTrips()
+        {
+            var json = SettingsSerializer.Serialize(new AppSettings { CompressTargetMegabytes = 7.5 });
+
+            Assert.Equal(7.5, SettingsSerializer.Deserialize(json).CompressTargetMegabytes);
         }
 
         [Fact]
