@@ -7,7 +7,7 @@ recording or the trimmed part.
 
 ## Branch
 
-`feature/compress-to-size` from `develop`, pull request into `develop`.
+`feature/compress-to-size` from `develop`, pull request into `develop`; released as 1.3.0.
 
 ## What it does
 
