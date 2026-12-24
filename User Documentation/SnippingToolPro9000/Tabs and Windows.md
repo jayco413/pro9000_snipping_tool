@@ -7,7 +7,7 @@ Every capture opens in its own tab, so a new snip never replaces one you are sti
 | Tab | What it shows | Toolbar |
 | --- | --- | --- |
 | Picture | A screenshot or opened image, with the markup tools. | Undo, markup tools, zoom, save, copy, share, more. |
-| Video | A screen recording or opened video, with play, trim and GIF export. | Trim, Export GIF, save, copy, share, more. |
+| Video | A screen recording or opened video, with play, trim, GIF export and compression. | Trim, Export GIF, Compress, save, copy, share, more. |
 | Text | Text from the text extractor in a text area you can select, correct and copy. Word, character and line counts show on the left. | Save as a text file, copy (the selection, or all text when nothing is selected), share, more. |
 | Color | A color from the color picker, as a large swatch with every common notation. See [Text and Color Tools](Text%20and%20Color%20Tools.md). | Copy (in the format chosen in Settings), more. |
 | New tab | An empty tab. The next capture goes into it. | None. |

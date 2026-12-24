@@ -1144,7 +1144,39 @@ namespace SnippingToolPro9000.Views
             new GifExportWindow(_services, path, range, doc.Video.VideoWidth, doc.Video.VideoHeight) { Owner = this }.ShowDialog();
         }
 
-        private async Task SaveTrimmedAsync(SnipDocument doc, TrimRange range)
+        /// <summary>
+        /// Shows the video tools' labels only while the centered tools clear the buttons on the right; a narrow window
+        /// keeps just their icons (and tooltips).
+        /// </summary>
+        private void OnVideoBarSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            var labels = new[] { TrimLabel, ExportGifLabel, CompressLabel };
+            foreach (var label in labels)
+            {
+                label.Visibility = Visibility.Visible;
+            }
+
+            VideoTools.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            VideoActions.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            var fits = (VideoBar.ActualWidth - VideoTools.DesiredSize.Width) / 2 >= VideoActions.DesiredSize.Width;
+            foreach (var label in labels)
+            {
+                label.Visibility = fits ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+
+        private void OnCompress(object sender, RoutedEventArgs e)
+        {
+            if (Active is not { VideoPath: { } path } doc || doc.Video.Selection is not { } range)
+            {
+                return;
+            }
+
+            doc.Video.Pause();
+            new CompressVideoWindow(_services, path, range) { Owner = this }.ShowDialog();
+        }
+
+                private async Task SaveTrimmedAsync(SnipDocument doc, TrimRange range)
         {
             if (doc.VideoPath is not { } source)
             {

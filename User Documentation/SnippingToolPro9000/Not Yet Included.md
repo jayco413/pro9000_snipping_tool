@@ -9,5 +9,5 @@ Snipping Tool Pro 9000 covers everyday screenshot, recording and markup work. Th
 | Visual (reverse image) web search | Not included. |
 | QR code detection | Not included. |
 | Draw-and-hold shape snapping | Use the Shapes tool instead. |
-| Editing recordings in an external video editor | Use Trim and Export GIF, or open the file in another editor. |
+| Editing recordings in an external video editor | Use Trim, Export GIF and Compress, or open the file in another editor. |
 | Color emoji | Emoji are drawn in a single color. |
