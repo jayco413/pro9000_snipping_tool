@@ -1,0 +1,30 @@
+<Window x:Class="SnippingToolPro9000.Views.CompressVideoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Compress video"
+        Icon="pack://application:,,,/Assets/AppIcon.ico"
+        Width="420"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="20">
+        <TextBlock Text="Compress video" FontSize="18" FontWeight="SemiBold" />
+        <TextBlock x:Name="InfoText" Margin="0,8,0,12" TextWrapping="Wrap" Opacity="0.8" />
+        <StackPanel Orientation="Horizontal">
+            <TextBlock Text="Size limit" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox x:Name="SizeBox" Width="80" VerticalContentAlignment="Center" TextChanged="OnSizeChanged"
+                     AutomationProperties.Name="Size limit in megabytes" />
+            <TextBlock Text="MB" VerticalAlignment="Center" Margin="6,0,0,0" />
+        </StackPanel>
+        <WrapPanel x:Name="PresetPanel" Margin="0,8,0,0" />
+        <TextBlock x:Name="EstimateText" Margin="0,10,0,0" TextWrapping="Wrap" Opacity="0.8" />
+        <ProgressBar x:Name="Progress" Height="4" Margin="0,16,0,0" Maximum="1" Visibility="Hidden" />
+        <TextBlock x:Name="StatusText" Margin="0,6,0,0" Opacity="0.8" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="SaveButton" Style="{StaticResource TextButton}" Content="Save as…" Click="OnSave" />
+            <Button x:Name="CopyButton" Style="{StaticResource TextButton}" Content="Copy" Click="OnCopy" />
+            <Button x:Name="CloseButton" Style="{StaticResource TextButton}" Content="Close" IsCancel="True" Click="OnClose" />
+        </StackPanel>
+    </StackPanel>
+</Window>

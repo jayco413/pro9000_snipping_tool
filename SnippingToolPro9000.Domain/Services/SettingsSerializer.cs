@@ -30,6 +30,10 @@ namespace SnippingToolPro9000.Domain.Services
                 var settings = JsonSerializer.Deserialize<AppSettings>(json, Options) ?? new AppSettings();
                 settings.BorderThickness = Math.Clamp(settings.BorderThickness, 1, 20);
                 settings.LastDelaySeconds = DelayOptions.Normalize(settings.LastDelaySeconds);
+                if (!VideoSizePlanner.IsValidMegabytes(settings.CompressTargetMegabytes))
+                {
+                    settings.CompressTargetMegabytes = VideoSizeDefaults.TargetMegabytes;
+                }
                 return settings;
             }
             catch (JsonException)

@@ -93,22 +93,28 @@
         </Grid>
 
         <!-- Video bar -->
-        <Grid x:Name="VideoBar" Grid.Row="2" Margin="8,0,8,4" Visibility="Collapsed">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                <Button Style="{StaticResource TextButton}" Click="OnTrim" ToolTip="Trim">
+        <Grid x:Name="VideoBar" Grid.Row="2" Margin="8,0,8,4" Visibility="Collapsed" SizeChanged="OnVideoBarSizeChanged">
+            <StackPanel x:Name="VideoTools" Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button Style="{StaticResource TextButton}" Click="OnTrim" ToolTip="Trim" AutomationProperties.Name="Trim">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE78A;" VerticalAlignment="Center" />
-                        <TextBlock Text="Trim" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="TrimLabel" Text="Trim" Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource TextButton}" Click="OnExportGif" ToolTip="Export GIF">
+                <Button Style="{StaticResource TextButton}" Click="OnExportGif" ToolTip="Export GIF" AutomationProperties.Name="Export GIF">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE91B;" VerticalAlignment="Center" />
-                        <TextBlock Text="Export GIF" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="ExportGifLabel" Text="Export GIF" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="CompressButton" Style="{StaticResource TextButton}" Click="OnCompress" ToolTip="Compress: make a copy at or under a file size" AutomationProperties.Name="Compress">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE73F;" VerticalAlignment="Center" />
+                        <TextBlock x:Name="CompressLabel" Text="Compress" Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <StackPanel x:Name="VideoActions" Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Style="{StaticResource IconButton}" Content="&#xE74E;" ToolTip="Save as (Ctrl+S)" Click="OnSave" />
                 <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" ToolTip="Copy (Ctrl+C)" Click="OnCopy" />
                 <Button Style="{StaticResource IconButton}" Content="&#xE72D;" ToolTip="Share" Click="OnShare" />
